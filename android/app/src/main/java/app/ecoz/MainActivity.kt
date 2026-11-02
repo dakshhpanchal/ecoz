@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -100,9 +101,17 @@ private fun EcozScreen(store: Store, resumeTick: Int) {
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
-    // Android blocks LAN access for apps targeting recent SDKs until this is granted.
-    val localNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    LaunchedEffect(Unit) { localNetwork.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) }
+    // Android 17 blocks LAN access for apps targeting it until this is granted. It is asked for only when the
+    // user does something that needs it (never just because the app opened), so a "no" doesn't turn into
+    // a dialog on every launch.
+    var localNetworkOk by remember(resumeTick) {
+        mutableStateOf(context.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED)
+    }
+    val localNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        localNetworkOk = ok
+        if (!ok) message = "ecoz can't reach your laptop without local network access. Allow it in the app's permissions."
+    }
+    fun needLocalNetwork() { if (!localNetworkOk) localNetwork.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) }
 
     var receiving by remember { mutableStateOf(store.listenEnabled) }
     val listenerStatus by ListenerState.status.collectAsState()
@@ -112,6 +121,7 @@ private fun EcozScreen(store: Store, resumeTick: Int) {
         if (receiving) ListenerService.start(context)
     }
     fun setReceiving(on: Boolean) {
+        if (on) needLocalNetwork()
         receiving = on
         store.listenEnabled = on
         if (on) ListenerService.start(context) else ListenerService.stop(context)
@@ -166,6 +176,25 @@ private fun EcozScreen(store: Store, resumeTick: Int) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val paired = pairing
+            if (paired != null && !localNetworkOk) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Local network access", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Android needs your permission before ecoz can talk to your laptop on your Wi-Fi.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { needLocalNetwork() }) { Text("Allow") }
+                            OutlinedButton(onClick = {
+                                context.startActivity(
+                                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                                )
+                            }) { Text("Open app settings") }
+                        }
+                    }
+                }
+            }
             if (paired == null) {
                 PairCard(
                     code = code,
@@ -494,6 +523,7 @@ private fun EcozScreen(store: Store, resumeTick: Int) {
                     FilledTonalButton(
                         enabled = !busy,
                         onClick = {
+                            if (!localNetworkOk) { needLocalNetwork(); return@FilledTonalButton }
                             busy = true
                             scope.launch {
                                 val (outcome, current) = Sender.run(context, store, paired) { target ->

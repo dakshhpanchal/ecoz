@@ -50,7 +50,7 @@ class NotificationMirrorService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val store = Store(applicationContext)
-        if (!store.mirrorNotifications || !worthMirroring(sbn)) return
+        if (!store.listenEnabled || !store.mirrorNotifications || !worthMirroring(sbn)) return // off means off
         val pairing = store.load() ?: return
 
         val extras = sbn.notification.extras
