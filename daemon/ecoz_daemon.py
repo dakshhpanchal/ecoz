@@ -1002,7 +1002,7 @@ class PhoneNotifications:
             # One of our buttons on a notification shown before the service last restarted:
             # the link to the phone's notification is gone, so say so instead of doing nothing.
             print(f"action pressed on an unknown notification id={desktop_id}", file=sys.stderr, flush=True)
-            notify("ecoz", "That notification is out of date. Reply to the newest one instead.")
+            notify("That notification is out of date", "Reply to the newest one instead.")
         if not route:
             return
         print(f"action pressed: button={button_id} reply={route[1]} web={bool(route[2])}", file=sys.stderr, flush=True)
@@ -2184,7 +2184,8 @@ def report(message, failed=False):
     if sys.stdout.isatty():
         print(message, file=sys.stderr if failed else sys.stdout)
     else:
-        notify("ecoz: couldn't send" if failed else "ecoz", message)
+        # the notification's header already says ecoz, so the message itself is the title
+        notify("Couldn't send", message) if failed else notify(message)
     if failed:
         sys.exit(1)
 
