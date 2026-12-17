@@ -25,7 +25,12 @@ class ShareActivity : ComponentActivity() {
         when {
             files.isNotEmpty() && pairing != null -> {
                 // A big transfer must outlive this invisible screen, so the service does the work.
-                ListenerService.upload(this, files)
+                try {
+                    ListenerService.upload(this, files)
+                } catch (e: SecurityException) {
+                    // The sharing app didn't let us read it (or its permission ran out): say so, don't crash.
+                    return finishWith("ecoz couldn't read that file. Try sharing it again from its app.")
+                }
                 finishWith(if (files.size == 1) "Sending to ${pairing.name}…" else "Sending ${files.size} files to ${pairing.name}…")
             }
             shared.isEmpty() && files.isEmpty() -> finishWith("Nothing to send.")
