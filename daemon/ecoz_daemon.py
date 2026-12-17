@@ -370,6 +370,9 @@ class Hub:
 HUB = Hub()
 
 import ecoz_battery  # noqa: E402  (stdlib only until UPower is watched)
+import ecoz_sleep  # noqa: E402  (tell the phone before the laptop suspends)
+SLEEP = ecoz_sleep.SleepNotice(HUB.publish, HUB.close_all, HUB.connected)
+LOOP_HOOKS.append(SLEEP.start)
 BATTERY = ecoz_battery.Battery(CONF, publish=lambda e: HUB.publish(e, queue_offline=False),
                                  notify=lambda title, body: notify(title, body))
 import ecoz_media  # noqa: E402
@@ -1570,6 +1573,8 @@ class Handler(BaseHTTPRequestHandler):
         return hmac.compare_digest(got.encode(), want.encode())
 
     def _stream_events(self):
+        if SLEEP.asleep():  # about to suspend: a new stream would sit there dead for 45 s
+            return self._json(503, {"ok": False, "error": "The laptop is going to sleep."})
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-cache")

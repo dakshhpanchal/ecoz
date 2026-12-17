@@ -52,6 +52,10 @@ class ListenerService : Service() {
     private lateinit var smsCodes: LoginCodes.SmsWatcher
     private lateinit var waker: SettingsWaker
     private lateinit var notifications: NotificationManager
+    /** While the laptop is out of reach: one steady line for the notification, not each retry. */
+    @Volatile private var awayText: String? = null
+    @Volatile private var laptopAsleep = false // it said so just before suspending
+    private var shown: Pair<String, Boolean>? = null // the notification's text and whether it is minimised
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -149,6 +153,8 @@ class ListenerService : Service() {
                 pairing, handle,
                 onConnected = {
                     backoffMs = INITIAL_BACKOFF_MS
+                    awayText = null
+                    laptopAsleep = false
                     setStatus("Connected to ${pairing.name}")
                     NotesSync.request(applicationContext) // back in reach: catch up on notes
                     if (::batteryWatcher.isInitialized) batteryWatcher.connected()
@@ -166,6 +172,8 @@ class ListenerService : Service() {
             MediaRemote.disconnected(applicationContext)
             PhoneFiles.stop() // the laptop's file manager session ends with the connection
             Around.disconnected(applicationContext)
+            BatteryBridge.laptop.value = null // a level from before the laptop went away would mislead
+            awayText = if (laptopAsleep) "${pairing.name} is asleep" else "${pairing.name} is out of reach"
             if (!scope.isActive) return
 
             if (outcome.unreachable) {
@@ -214,6 +222,7 @@ class ListenerService : Service() {
                 "notes-changed" -> NotesSync.request(applicationContext)
                 "notify" -> LaptopMessages.show(applicationContext, id, value)
                 "timer" -> LaptopMessages.offerTimer(applicationContext, id, value)
+                "laptop-sleep" -> laptopAsleep = true // the stream ends next; the loop then says so
                 "battery" -> { BatteryBridge.onLaptop(applicationContext, value); setStatus(ListenerState.status.value) }
                 "focus" -> Focus.onLaptop(applicationContext, value)
                 "media" -> MediaRemote.onLaptop(applicationContext, value)
@@ -394,12 +403,17 @@ class ListenerService : Service() {
     private fun currentStatusText(store: Store): String {
         if (!store.listenEnabled) return "Transferring files…" // no connection loop: started only for a transfer
         val known = ListenerState.status.value
-        return if (known == "Off") "Connecting…" else known
+        return if (known == "Off") "Connecting…" else awayText ?: known
     }
 
+    /** The app shows every step; the notification shows only connected, or one steady "away" line. */
     private fun setStatus(text: String) {
         ListenerState.status.value = text
-        notifications.notify(FOREGROUND_ID, foregroundNotification(text))
+        val notice = awayText ?: text
+        val now = notice to (awayText != null)
+        if (now == shown && !text.startsWith("Connected")) return // retries don't touch the notification
+        shown = now
+        notifications.notify(FOREGROUND_ID, foregroundNotification(notice))
     }
 
     private fun foregroundNotification(text: String): Notification {
@@ -407,7 +421,8 @@ class ListenerService : Service() {
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return NotificationCompat.Builder(this, CHANNEL_SERVICE)
+        // Away, it moves to a minimised channel: bottom of the shade, no status-bar icon.
+        return NotificationCompat.Builder(this, if (awayText != null) CHANNEL_AWAY else CHANNEL_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
             .setContentTitle(text) // the header already says ecoz
             .setSubText(BatteryBridge.laptop.value?.let { "Laptop $it" })
@@ -424,6 +439,9 @@ class ListenerService : Service() {
             NotificationChannel(CHANNEL_SERVICE, "Connection status", NotificationManager.IMPORTANCE_LOW)
         )
         notifications.createNotificationChannel(
+            NotificationChannel(CHANNEL_AWAY, "Laptop away", NotificationManager.IMPORTANCE_MIN)
+        )
+        notifications.createNotificationChannel(
             NotificationChannel(CHANNEL_INCOMING, "From laptop", NotificationManager.IMPORTANCE_HIGH)
         )
         notifications.createNotificationChannel(
@@ -436,6 +454,7 @@ class ListenerService : Service() {
 
     companion object {
         private const val CHANNEL_SERVICE = "service"
+        private const val CHANNEL_AWAY = "away"
         private const val CHANNEL_INCOMING = "incoming"
         private const val CHANNEL_ALARM = "alarm"
         const val CHANNEL_TRANSFER = "transfers"
