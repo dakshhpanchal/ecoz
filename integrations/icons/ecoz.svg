@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <rect x="4" y="4" width="120" height="120" rx="28" fill="#FF8A65"/>
-  <g transform="translate(14,10) scale(4.1666)">
+  <g transform="translate(14.001,14.417) scale(4.1666)">
     <path fill="#2B3440" d="M4,11.2 L4.5,3 L9.7,6.8 Q12,6.2 14.3,6.8 L19.5,3 L20,11.2 C20.6,16.6 16.8,20.8 12,20.8 C7.2,20.8 3.4,16.6 4,11.2 Z"/>
     <path fill="#FFB4AB" d="M5.6,9.2 L5.8,5.2 L8.6,7.4 Z M18.4,9.2 L18.2,5.2 L15.4,7.4 Z"/>
     <path fill="#F6EBD9" d="M6.8,12.8 a1.8,2.0 0 1,0 3.6,0 a1.8,2.0 0 1,0 -3.6,0 Z M13.6,12.8 a1.8,2.0 0 1,0 3.6,0 a1.8,2.0 0 1,0 -3.6,0 Z"/>

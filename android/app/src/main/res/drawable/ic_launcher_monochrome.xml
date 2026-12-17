@@ -8,7 +8,7 @@
         android:scaleX="2.4"
         android:scaleY="2.4"
         android:translateX="25.2"
-        android:translateY="23.5">
+        android:translateY="25.44">
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"

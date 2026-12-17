@@ -11,7 +11,7 @@
         android:scaleX="1.05"
         android:scaleY="1.05"
         android:translateX="3.4"
-        android:translateY="3.2">
+        android:translateY="3.505">
         <path
             android:fillColor="#2B3440"
             android:pathData="M4,11.2 L4.5,3 L9.7,6.8 Q12,6.2 14.3,6.8 L19.5,3 L20,11.2 C20.6,16.6 16.8,20.8 12,20.8 C7.2,20.8 3.4,16.6 4,11.2 Z" />

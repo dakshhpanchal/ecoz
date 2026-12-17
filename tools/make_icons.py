@@ -26,6 +26,13 @@ NOSE = "M11,15.3 L13,15.3 L12,16.5 Z"
 MOUTH = "M12,16.5 V17.2 M10.6,17.1 Q11.3,18 12,17.2 Q12.7,18 13.4,17.1"
 # single-colour: the head with eyes and nose cut out
 HOLES = ell(8.6, 12.8, 1.4, 1.8) + " " + ell(15.4, 12.8, 1.4, 1.8) + " M10.8,15.6 L13.2,15.6 L12,17 Z"
+# the cat's extent: ear tips at y=3, chin at 20.8, cheeks at x=4..20 (symmetric about 12)
+CAT_CX, CAT_CY = 12, (3 + 20.8) / 2
+
+
+def place(canvas, scale):
+    """translate (x, y) that puts the cat, drawn at scale, in the exact middle of a square canvas."""
+    return round(canvas / 2 - CAT_CX * scale, 3), round(canvas / 2 - CAT_CY * scale, 3)
 
 
 def colour_layers():
@@ -38,7 +45,7 @@ def svg_full():
     body = "\n".join(f'    <path fill="{c}" d="{d}"/>' for d, c in colour_layers())
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <rect x="4" y="4" width="120" height="120" rx="28" fill="{CORAL}"/>
-  <g transform="translate(14,10) scale(4.1666)">
+  <g transform="translate({place(128, 4.1666)[0]},{place(128, 4.1666)[1]}) scale(4.1666)">
 {body}
     <path fill="none" stroke="{SLATE}" stroke-width="0.45" stroke-linecap="round" d="{MOUTH}"/>
   </g>
@@ -81,8 +88,8 @@ def android_foreground():
     <group
         android:scaleX="2.6"
         android:scaleY="2.6"
-        android:translateX="22.8"
-        android:translateY="20.5">
+        android:translateX="{place(108, 2.6)[0]}"
+        android:translateY="{place(108, 2.6)[1]}">
 {paths}
         <path
             android:strokeColor="{SLATE}"
@@ -104,8 +111,8 @@ def android_monochrome():
     <group
         android:scaleX="2.4"
         android:scaleY="2.4"
-        android:translateX="25.2"
-        android:translateY="23.5">
+        android:translateX="{place(108, 2.4)[0]}"
+        android:translateY="{place(108, 2.4)[1]}">
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"
@@ -132,8 +139,8 @@ def android_notification():
     <group
         android:scaleX="1.05"
         android:scaleY="1.05"
-        android:translateX="3.4"
-        android:translateY="3.2">
+        android:translateX="{place(32, 1.05)[0]}"
+        android:translateY="{place(32, 1.05)[1]}">
 {paths}
         <path
             android:strokeColor="{SLATE}"
