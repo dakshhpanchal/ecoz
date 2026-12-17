@@ -52,6 +52,9 @@ STATUS = {
     "stats": {"desk_minutes": 214, "files_sent": 3, "files_received": 4, "replies": 5, "texts_sent": 7,
               "todos_done": 4, "streak_days": 6},
     "last_seen": {"at": NOW, "ssid": "Home", "how": "bluetooth", "rssi": -52, "now": True},
+    "settings": {"laptop": {}, "phone": {  # what the phone says about its own settings ("On your phone")
+        "mirror": True, "texts": True, "login_codes": True, "battery_share": True, "phone_confirm_files": True,
+        "recent_photos": True, "last_seen_location": False, "out_todos": True}},
 }
 NOTIFICATIONS = [
     {"key": "1", "app": "Messages", "title": "Maya", "text": "Are we still on for dinner at 8?", "time": NOW - 120,
@@ -196,6 +199,15 @@ class ShotApp(EcozApp):
         wait(1.2)
         save(win, "app-settings-search.png")
         settings._search.set_text("")
+        wait(0.8)
+        # scroll to the "Notifications & texts" heading, with its "On your phone" group below it
+        group = settings._phone_settings.groups["Notifications & texts"]
+        section = group.get_parent()
+        scroller = settings.widget
+        ok, bounds = section.compute_bounds(scroller.get_child())
+        scroller.get_vadjustment().set_value(bounds.get_y() - 12)
+        wait(1.2)
+        save(win, "app-settings-phone.png")
 
         win.show_page("home")
         wait(1.0)

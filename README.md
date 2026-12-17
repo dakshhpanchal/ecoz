@@ -130,10 +130,11 @@ when the phone is away, perks up on a call or a low battery, and cheers when a f
 </p>
 <p align="center">
   <img src="docs/img/app-settings-search.png" alt="Settings search narrowing the list as you type" width="49%">
-  <img src="docs/img/app-palette.png" alt="The Ctrl+K command palette" width="49%">
+  <img src="docs/img/app-settings-phone.png" alt="The phone's own settings, changed from the laptop" width="49%">
 </p>
 <p align="center">
-  <img src="docs/img/app-home-light.png" alt="Home in the light theme" width="65%">
+  <img src="docs/img/app-palette.png" alt="The Ctrl+K command palette" width="49%">
+  <img src="docs/img/app-home-light.png" alt="Home in the light theme" width="49%">
 </p>
 
 ---
