@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun MediaRemoteCard() {
     val context = LocalContext.current
-    var on by remember { mutableStateOf(MediaRemote.enabled(context)) }
+    var on by remember(SettingsSync.changes.intValue) { mutableStateOf(MediaRemote.enabled(context)) }
     val track by MediaRemote.laptop.collectAsState()
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -71,7 +71,7 @@ fun MediaRemoteCard() {
 @Composable
 fun LiveItemsCard() {
     val context = LocalContext.current
-    var on by remember { mutableStateOf(LiveItems.enabled(context)) }
+    var on by remember(SettingsSync.changes.intValue) { mutableStateOf(LiveItems.enabled(context)) }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

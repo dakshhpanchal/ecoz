@@ -193,7 +193,7 @@ object LoginCodes {
 @Composable
 fun LoginCodesCard() {
     val context = LocalContext.current
-    var on by remember { mutableStateOf(LoginCodes.enabled(context)) }
+    var on by remember(SettingsSync.changes.intValue) { mutableStateOf(LoginCodes.enabled(context)) }
     val smsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         // Notifications alone still work without it, so the switch stays on either way.
         LoginCodes.setEnabled(context, true)

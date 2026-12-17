@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun BatteryCard() {
     val context = LocalContext.current
-    var on by remember { mutableStateOf(BatteryBridge.enabled(context)) }
+    var on by remember(SettingsSync.changes.intValue) { mutableStateOf(BatteryBridge.enabled(context)) }
     val laptop by BatteryBridge.laptop.collectAsState()
     val phone by BatteryBridge.phone.collectAsState()
     Card(modifier = Modifier.fillMaxWidth()) {

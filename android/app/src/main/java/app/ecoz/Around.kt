@@ -107,10 +107,10 @@ object Around {
 fun AroundCard(resumeTick: Int) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var leftBehind by remember(resumeTick) { mutableStateOf(LeftBehind.enabled(context)) }
+    var leftBehind by remember(resumeTick, SettingsSync.changes.intValue) { mutableStateOf(LeftBehind.enabled(context)) }
     var note by remember { mutableStateOf<String?>(null) }
-    var outTodos by remember(resumeTick) { mutableStateOf(OutTodos.enabled(context)) }
-    var withLocation by remember(resumeTick) { mutableStateOf(LastSeen.withLocation(context)) }
+    var outTodos by remember(resumeTick, SettingsSync.changes.intValue) { mutableStateOf(OutTodos.enabled(context)) }
+    var withLocation by remember(resumeTick, SettingsSync.changes.intValue) { mutableStateOf(LastSeen.withLocation(context)) }
     val status by ListenerState.status.collectAsState()
     val lastSeen = remember(resumeTick, status) { LastSeen.describe(context, status.startsWith("Connected")) }
     val lastPlace = remember(resumeTick, status) { LastSeen.place(context) }

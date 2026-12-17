@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun PhoneFilesCard() {
     val context = LocalContext.current
-    var on by remember { mutableStateOf(PhoneFiles.enabled(context)) }
-    var write by remember { mutableStateOf(PhoneFiles.writeEnabled(context)) }
+    var on by remember(SettingsSync.changes.intValue) { mutableStateOf(PhoneFiles.enabled(context)) }
+    var write by remember(SettingsSync.changes.intValue) { mutableStateOf(PhoneFiles.writeEnabled(context)) }
     var folder by remember { mutableStateOf(PhoneFiles.folderName(context)) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {

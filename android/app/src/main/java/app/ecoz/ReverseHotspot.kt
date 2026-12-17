@@ -146,7 +146,7 @@ class ReverseHotspot(private val context: Context) {
 /** The switch on the main screen. Needs the Bluetooth advertise permission to ask the laptop. */
 @Composable
 fun ShareInternetCard(store: Store) {
-    var on by remember { mutableStateOf(store.shareInternet) }
+    var on by remember(SettingsSync.changes.intValue) { mutableStateOf(store.shareInternet) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         on = ok
         store.shareInternet = ok

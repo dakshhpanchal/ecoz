@@ -74,6 +74,7 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private val resumeTick = mutableIntStateOf(0)
+    private val openSettings = mutableStateOf<String?>(null) // a search to open Settings at (from a notification)
 
     override fun onResume() {
         super.onResume()
@@ -86,13 +87,22 @@ class MainActivity : ComponentActivity() {
         ThemePrefs.load(this)
         val store = Store(this)
         if (store.listenEnabled && store.load() != null) ListenerService.start(this)
-        setContent { EcozTheme { EcozScreen(store, resumeTick.intValue) } }
+        if (savedInstanceState == null) openSettings.value = intent.getStringExtra(SettingsSync.EXTRA_QUERY)
+        setContent {
+            EcozTheme { EcozScreen(store, resumeTick.intValue, openSettings.value) { openSettings.value = null } }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra(SettingsSync.EXTRA_QUERY)?.let { openSettings.value = it }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EcozScreen(store: Store, resumeTick: Int) {
+private fun EcozScreen(store: Store, resumeTick: Int, openSettings: String?, onOpenedSettings: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pairing by remember { mutableStateOf(store.load()) }
@@ -125,14 +135,14 @@ private fun EcozScreen(store: Store, resumeTick: Int) {
         store.listenEnabled = on
         if (on) ListenerService.start(context) else ListenerService.stop(context)
     }
-    var clipboardSync by remember { mutableStateOf(store.clipboardSync) }
-    var mirror by remember { mutableStateOf(store.mirrorNotifications) }
-    var confirmFiles by remember { mutableStateOf(store.confirmIncomingFiles) }
-    var proximity by remember { mutableStateOf(store.proximityEnabled) }
-    var unlock by remember { mutableStateOf(store.unlockEnabled) }
-    var texts by remember { mutableStateOf(store.smsEnabled) }
-    var hotspotHelp by remember { mutableStateOf(store.hotspotHelp) }
-    var calls by remember { mutableStateOf(store.callsEnabled) }
+    var clipboardSync by remember(SettingsSync.changes.intValue) { mutableStateOf(store.clipboardSync) }
+    var mirror by remember(SettingsSync.changes.intValue) { mutableStateOf(store.mirrorNotifications) }
+    var confirmFiles by remember(SettingsSync.changes.intValue) { mutableStateOf(store.confirmIncomingFiles) }
+    var proximity by remember(SettingsSync.changes.intValue) { mutableStateOf(store.proximityEnabled) }
+    var unlock by remember(SettingsSync.changes.intValue) { mutableStateOf(store.unlockEnabled) }
+    var texts by remember(SettingsSync.changes.intValue) { mutableStateOf(store.smsEnabled) }
+    var hotspotHelp by remember(SettingsSync.changes.intValue) { mutableStateOf(store.hotspotHelp) }
+    var calls by remember(SettingsSync.changes.intValue) { mutableStateOf(store.callsEnabled) }
     val callPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         val ok = granted[Manifest.permission.READ_PHONE_STATE] == true
         calls = ok
@@ -164,6 +174,13 @@ private fun EcozScreen(store: Store, resumeTick: Int) {
 
     var screen by rememberSaveable { mutableStateOf("home") }
     var query by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(openSettings) {
+        if (openSettings != null) {
+            query = openSettings
+            screen = "settings"
+            onOpenedSettings()
+        }
+    }
     val inSettings = pairing != null && screen == "settings"
     BackHandler(enabled = inSettings) { screen = "home"; query = "" }
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -639,6 +656,9 @@ private fun EcozScreen(store: Store, resumeTick: Int) {
                             message = null
                         }) { Text("Unpair") }
                     }
+                }
+                for (section in SETTINGS_SECTIONS) {
+                    laptopCardKeys(context, section)?.let { keys -> add(section, keys) { LaptopSettingsCard(section) } }
                 }
                 AnimatedContent(targetState = screen, label = "screen", transitionSpec = { fadeIn() togetherWith fadeOut() }) { shown ->
                     if (shown == "home") HomeScreen(paired, resumeTick) { q -> query = q; screen = "settings" }

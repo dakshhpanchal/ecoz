@@ -85,6 +85,7 @@ class ListenerService : Service() {
             batteryWatcher = BatteryBridge.Watcher(applicationContext, scope)
             smsCodes = LoginCodes.SmsWatcher(applicationContext)
             waker = SettingsWaker(applicationContext, scope).also { it.start() }
+            SettingsSync.start(applicationContext, scope) // the app's switches, kept in step with the laptop
             beaconJob = scope.launch {
                 // Follows the switches in the app, rotates the beacon's tag every 30 seconds, and
                 // listens for the laptop asking for a hotspot while it is out of reach. Woken by changes
@@ -123,6 +124,7 @@ class ListenerService : Service() {
         if (::batteryWatcher.isInitialized) batteryWatcher.stop()
         if (::smsCodes.isInitialized) smsCodes.stop()
         if (::waker.isInitialized) waker.stop()
+        SettingsSync.stop()
         RecentPhotos.sync(applicationContext, scope, false)
         Around.tick(applicationContext, false)
         RingController.stop(this)
@@ -153,6 +155,7 @@ class ListenerService : Service() {
                     MediaRemote.connected(applicationContext)
                     LiveItems.connected(applicationContext)
                     Around.connected(applicationContext, scope, pairing) // left behind, time zone, last seen
+                    SettingsSync.connected(applicationContext, scope, pairing)
                     Focus.currentForLaptop(applicationContext)?.let { dnd ->
                         scope.launch { EcozClient.post(pairing, "/v1/focus", JSONObject().put("dnd", dnd)) }
                     }
@@ -188,6 +191,9 @@ class ListenerService : Service() {
             HomeData.record(event.optString("type"), value)
             when (val type = event.optString("type")) {
                 "stats" -> HomeData.onStats(value)
+                "settings" -> SettingsSync.onLaptop(applicationContext, scope, pairing, value)
+                "settings-set" -> SettingsSync.onSet(applicationContext, scope, pairing, value)
+                "settings-ask" -> SettingsSync.onAsk(applicationContext, value)
                 in Around.EVENTS -> Around.onEvent(applicationContext, type, value)
                 "url" -> showLink(id, value)
                 "tabs" -> BrowserTabs.show(applicationContext, id, value)
@@ -403,8 +409,7 @@ class ListenerService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
-            .setContentTitle("ecoz")
-            .setContentText(text)
+            .setContentTitle(text) // the header already says ecoz
             .setSubText(BatteryBridge.laptop.value?.let { "Laptop $it" })
             .setContentIntent(open)
             .addAction(0, "Send Clipboard", sendClipboardIntent())

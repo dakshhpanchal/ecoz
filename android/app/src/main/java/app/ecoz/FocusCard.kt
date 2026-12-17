@@ -47,8 +47,7 @@ fun FocusCard(resumeTick: Int) {
             )
             FocusSwitch(
                 "In meetings", resumeTick, granted, Focus::meetingQuiet, Focus::setMeetingQuiet,
-                "While the laptop's camera or microphone is in use. Switch it on at the laptop too: " +
-                    "ecoz meeting on.",
+                "While the laptop's camera or microphone is in use. Kept in step with the laptop's switch.",
             )
             FocusSwitch(
                 "Keep Do Not Disturb in step", resumeTick, granted, Focus::dndSync, Focus::setDndSync,
@@ -69,7 +68,7 @@ internal fun FocusSwitch(
     detail: String,
 ) {
     val context = LocalContext.current
-    var on by remember(resumeTick) { mutableStateOf(get(context)) }
+    var on by remember(resumeTick, SettingsSync.changes.intValue) { mutableStateOf(get(context)) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)

@@ -38,6 +38,8 @@ android {
     buildFeatures {
         compose = true
     }
+    // shared/settings.json: the list of settings both apps show and keep in step
+    sourceSets["main"].assets.srcDir("../../shared")
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false

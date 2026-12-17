@@ -203,7 +203,7 @@ object RecentPhotos {
 @Composable
 fun RecentPhotosCard() {
     val context = LocalContext.current
-    var on by remember { mutableStateOf(RecentPhotos.enabled(context) && RecentPhotos.granted(context)) }
+    var on by remember(SettingsSync.changes.intValue) { mutableStateOf(RecentPhotos.enabled(context) && RecentPhotos.granted(context)) }
     var exclude by remember { mutableStateOf(RecentPhotos.excluded(context)) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         val ok = granted.values.any { it } || RecentPhotos.granted(context)

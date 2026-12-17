@@ -61,6 +61,14 @@ class TestRegistry(unittest.TestCase):
             self.assertEqual("laptop" in s, s["kind"] in ("both", "laptop"), i)
             self.assertEqual("phone" in s, s["kind"] in ("both", "phone"), i)
             self.assertTrue(s["title"], i)
+            self.assertTrue(s["subtitle"], i)  # shown on the other device, which has no other words for it
+
+    def test_search_words_find_the_phone_card(self):
+        keys = " ".join(re.findall(r'add\("[^"]+", "([^"]+)"\)',
+                                   (ROOT / "android/app/src/main/java/app/ecoz/MainActivity.kt").read_text()))
+        for i, s in ecoz_sync.load_registry()[1].items():
+            if "phone" in s:
+                self.assertIn(s.get("search", "?"), keys, i)
 
     def test_laptop_flags_are_the_ones_the_code_reads(self):
         code = "".join(p.read_text() for p in (ROOT / "daemon").rglob("*.py"))
