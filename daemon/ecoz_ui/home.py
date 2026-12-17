@@ -1,4 +1,4 @@
-"""Home: ecoz himself, how the phone and laptop are doing, and the things you reach for most.
+"""Home: ecoz the cat, how the phone and laptop are doing, and the things you reach for most.
 
 Nothing here polls: it redraws from the status the window already fetches every two seconds while
 it is on screen. The notifications and to-dos are read again only when their version changes.
@@ -51,7 +51,7 @@ class HomePage(Page):
         self._busy_notes = False
         self._todo_keys = None
 
-        # ---- ecoz and what he says -------------------------------------------------------
+        # ---- ecoz and what it says -------------------------------------------------------
         self._mascot = Mascot(120)
         self._headline = Gtk.Label(xalign=0, wrap=True, css_classes=["title-2"])
         self._subline = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label"])

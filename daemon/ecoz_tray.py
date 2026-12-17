@@ -117,13 +117,30 @@ DBUSMENU_XML = """<node>
 
 
 
-# ecoz the penguin, as a still picture for the tooltip: a few ellipses in 100 x 124 units, rasterised
-# once in plain Python (no Cairo, so the tray stays small) and kept.
-_SLATE, _CREAM, _CORAL = (0x2B, 0x34, 0x40), (0xF6, 0xEB, 0xD9), (0xFF, 0x8A, 0x65)
-_SHAPES = [(_CORAL, 37, 112, 10, 4.5), (_CORAL, 63, 112, 10, 4.5), (_SLATE, 50, 68, 34, 44),
-           (_CREAM, 50, 82, 22, 28), (_CREAM, 41, 51, 10.5, 11), (_CREAM, 59, 51, 10.5, 11),
-           (_SLATE, 41, 49, 3.8, 3.8), (_SLATE, 59, 49, 3.8, 3.8), (_CORAL, 50, 58.5, 6, 3.4)]
+# ecoz the cat, as a still picture for the tooltip: a few ellipses and triangles in 100 x 124 units,
+# rasterised once in plain Python (no Cairo, so the tray stays small) and kept.
+_SLATE, _CREAM, _CORAL, _PINK = (0x2B, 0x34, 0x40), (0xF6, 0xEB, 0xD9), (0xFF, 0x8A, 0x65), (0xFF, 0xB4, 0xAB)
+# ("e", colour, cx, cy, rx, ry) is an ellipse; ("t", colour, (x, y) * 3) a triangle. Later shapes are on top.
+_SHAPES = [("e", _SLATE, 50, 88, 28, 26), ("e", _CREAM, 50, 92, 15, 18),
+           ("e", _CREAM, 41, 110, 6.5, 5), ("e", _CREAM, 59, 110, 6.5, 5),
+           ("t", _SLATE, (28, 42), (31, 14), (46, 32)), ("t", _SLATE, (72, 42), (69, 14), (54, 32)),
+           ("t", _PINK, (33, 36), (33, 22), (42, 32)), ("t", _PINK, (67, 36), (67, 22), (58, 32)),
+           ("e", _SLATE, 50, 52, 30, 25),
+           ("e", _CREAM, 39, 48, 5.6, 6), ("e", _CREAM, 61, 48, 5.6, 6),
+           ("e", _SLATE, 39, 48.5, 2.2, 4.4), ("e", _SLATE, 61, 48.5, 2.2, 4.4),
+           ("e", _CREAM, 50, 60, 12, 8.5), ("t", _CORAL, (46.5, 55.5), (53.5, 55.5), (50, 59.5))]
 _PIXMAP = []
+
+
+def _inside(shape, x, y):
+    if shape[0] == "e":
+        _, _, cx, cy, rx, ry = shape
+        return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+    (ax, ay), (bx, by), (cx, cy) = shape[2:]
+    d1 = (x - bx) * (ay - by) - (ax - bx) * (y - by)
+    d2 = (x - cx) * (by - cy) - (bx - cx) * (y - cy)
+    d3 = (x - ax) * (cy - ay) - (cx - ax) * (y - ay)
+    return not ((d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0))
 
 
 def ecoz_pixmap(size=32):
@@ -139,9 +156,9 @@ def ecoz_pixmap(size=32):
                 for sx in (0.25, 0.75):
                     x, y = (px + sx) * scale - offset, (py + sy) * scale
                     top = None
-                    for colour, cx, cy, rx, ry in _SHAPES:
-                        if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1:
-                            top = colour
+                    for shape in _SHAPES:
+                        if _inside(shape, x, y):
+                            top = shape[1]
                     hits[top] = hits.get(top, 0) + 1
             covered = 4 - hits.get(None, 0)
             r = g = b = 0

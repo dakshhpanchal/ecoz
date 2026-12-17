@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/ecoz-cat.png" alt="ecoz the penguin in six moods: idle, waving, asleep, cheering, alert and busy" width="560">
+  <img src="docs/img/ecoz-cat.png" alt="ecoz the cat in six moods: idle, waving, asleep, cheering, alert and busy" width="560">
 </p>
 
 # ecoz
@@ -25,7 +25,7 @@ away.
 
 | | |
 |---|---|
-| **Home** | The app opens on Home: **ecoz** the penguin, who waves when the phone connects, sleeps when it's away, looks alert on a call or a low battery and cheers when a file lands. Under him: both batteries, quick actions (send the clipboard, ring, take a photo, scan a page, a timer), what's playing, your latest phone notifications, your `@desk` to-dos and today's numbers (time at your desk, files moved, texts and replies, to-dos done, a day streak). The phone app has the same Home. |
+| **Home** | The app opens on Home: **ecoz** the cat, who waves when the phone connects, sleeps when it's away, looks alert on a call or a low battery and cheers when a file lands. Under him: both batteries, quick actions (send the clipboard, ring, take a photo, scan a page, a timer), what's playing, your latest phone notifications, your `@desk` to-dos and today's numbers (time at your desk, files moved, texts and replies, to-dos done, a day streak). The phone app has the same Home. |
 | **Command palette** | **Ctrl+K** in the app: type to jump to a page, run a quick action or flip any setting. |
 | **Texts**  | Read and answer your phone's SMS conversations from the laptop. |
 | **Notifications** | Phone notifications appear on the laptop with the sender's photo and their buttons. Reply right from the notification, or from the app's Notifications tab. Dismiss one on the phone and it disappears here too. |
@@ -306,7 +306,7 @@ measured costs and the rules (no polling, no new threads, nothing done for a pho
 
 ### Planned
 
-- A small animated penguin on the desktop that reacts to your phone
+- A small animated cat on the desktop that reacts to your phone
 - Notification summaries, powered by a local model ([Ollama](https://ollama.com/))
 - Push-to-talk voice commands with local speech recognition
 - Sending whole folders, more than one phone, and media controls
