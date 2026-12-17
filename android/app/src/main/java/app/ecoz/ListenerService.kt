@@ -268,7 +268,7 @@ class ListenerService : Service() {
         notifications.notify(
             noticeId,
             NotificationCompat.Builder(this, CHANNEL_INCOMING)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -318,7 +318,7 @@ class ListenerService : Service() {
         notifications.notify(
             RING_ID,
             NotificationCompat.Builder(this, CHANNEL_ALARM)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle("Your laptop is ringing this phone")
                 .setContentText("Tap Stop to silence it")
                 .addAction(0, "Stop", stop)
@@ -342,7 +342,7 @@ class ListenerService : Service() {
         )
         val host = runCatching { URI(url).host }.getOrNull() ?: url
         val notification = NotificationCompat.Builder(this, CHANNEL_INCOMING)
-            .setSmallIcon(R.drawable.ic_stat_ecoz)
+            .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
             .setContentTitle("Link from laptop")
             .setContentText(host)
             .setStyle(NotificationCompat.BigTextStyle().bigText(url))
@@ -356,7 +356,7 @@ class ListenerService : Service() {
     /** The laptop wants our clipboard. Only a tap can grant that, since reading needs focus. */
     private fun showPullRequest(id: String) {
         val notification = NotificationCompat.Builder(this, CHANNEL_INCOMING)
-            .setSmallIcon(R.drawable.ic_stat_ecoz)
+            .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
             .setContentTitle("Laptop wants your clipboard")
             .setContentText("Copy something, then tap to send it")
             .setContentIntent(sendClipboardIntent())
@@ -376,7 +376,7 @@ class ListenerService : Service() {
         // Writing the clipboard from the background is allowed; only reading is restricted.
         ClipboardSync.apply(applicationContext, text)
         val notification = NotificationCompat.Builder(this, CHANNEL_INCOMING)
-            .setSmallIcon(R.drawable.ic_stat_ecoz)
+            .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
             .setContentTitle("Copied from laptop")
             .setContentText(text.take(80))
             .setAutoCancel(true)
@@ -402,7 +402,7 @@ class ListenerService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return NotificationCompat.Builder(this, CHANNEL_SERVICE)
-            .setSmallIcon(R.drawable.ic_stat_ecoz)
+            .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
             .setContentTitle("ecoz")
             .setContentText(text)
             .setSubText(BatteryBridge.laptop.value?.let { "Laptop $it" })

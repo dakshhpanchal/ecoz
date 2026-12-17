@@ -64,7 +64,7 @@ object BatteryBridge {
             notifications.notify(
                 LOW_NOTICE_ID,
                 NotificationCompat.Builder(context, CHANNEL)
-                    .setSmallIcon(R.drawable.ic_stat_ecoz)
+                    .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                     .setContentTitle("Laptop battery at ${level.level}%")
                     .setContentText("Plug the laptop in soon.")
                     .setAutoCancel(true)

@@ -39,7 +39,7 @@ object ContinueOnPhone {
         manager.notify(
             NOTICE_ID,
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle("Continue on phone: $title")
                 .setContentText(uri.host ?: url)
                 .setContentIntent(open)

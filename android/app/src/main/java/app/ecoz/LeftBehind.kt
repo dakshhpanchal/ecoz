@@ -155,7 +155,7 @@ object LeftBehind {
         notifications.notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle("Laptop left behind")
                 .setContentText("You walked away from $laptop. Didn't mean to? Go back for it.")
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)

@@ -48,7 +48,7 @@ object BrowserTabs {
         manager.notify(
             id.hashCode(),
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle("${pages.size} tabs from laptop")
                 .setContentText("Tap to open them all")
                 .setStyle(style)

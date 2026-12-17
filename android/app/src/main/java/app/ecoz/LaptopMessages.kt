@@ -31,7 +31,7 @@ object LaptopMessages {
         channel(context).notify(
             id.hashCode(),
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -56,7 +56,7 @@ object LaptopMessages {
             .apply { if (label.isNotEmpty()) putExtra(AlarmClock.EXTRA_MESSAGE, label) }
         val notifications = channel(context)
         val builder = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_ecoz)
+            .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
             .setAutoCancel(true)
             .setTimeoutAfter(TIMER_OFFER_MS)
         if (intent.resolveActivity(context.packageManager) == null) {

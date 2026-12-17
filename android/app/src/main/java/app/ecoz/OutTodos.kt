@@ -65,7 +65,7 @@ object OutTodos {
         notifications.notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle("On your way out")
                 .setContentText(items.joinToString(" · "))
                 .setStyle(style)

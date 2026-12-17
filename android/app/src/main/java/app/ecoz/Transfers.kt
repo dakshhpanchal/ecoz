@@ -220,7 +220,7 @@ object Transfers {
             notifications.notify(
                 id,
                 NotificationCompat.Builder(context, ListenerService.CHANNEL_TRANSFER)
-                    .setSmallIcon(R.drawable.ic_stat_ecoz)
+                    .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                     .setContentTitle(headline)
                     .setContentText(peer)
                     .setOngoing(true)
@@ -236,7 +236,7 @@ object Transfers {
             notifications.notify(
                 id,
                 NotificationCompat.Builder(context, ListenerService.CHANNEL_TRANSFER)
-                    .setSmallIcon(R.drawable.ic_stat_ecoz)
+                    .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                     .setContentTitle(headline)
                     .setContentText(if (total > 0) "${done * 100 / total}%  ·  $peer" else peer)
                     .setOngoing(true)
@@ -248,7 +248,7 @@ object Transfers {
 
         fun finish(headline: String, detail: String, tap: PendingIntent? = null) {
             val builder = NotificationCompat.Builder(context, ListenerService.CHANNEL_TRANSFER)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle(headline)
                 .setContentText(detail)
                 .setAutoCancel(true)

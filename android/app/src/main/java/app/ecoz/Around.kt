@@ -85,7 +85,7 @@ object Around {
         notifications.notify(
             STAND_UP_ID,
             androidx.core.app.NotificationCompat.Builder(context, "stand_up")
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle("Time to stand up")
                 .setContentText("$minutes minutes at the laptop. Walk away with your phone for a minute.")
                 .setOngoing(true)

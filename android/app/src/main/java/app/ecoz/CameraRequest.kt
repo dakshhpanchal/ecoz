@@ -59,7 +59,7 @@ object CameraRequest {
         notifications.notify(
             NOTICE_BASE + (id.hashCode() and 0xFFF),
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle(if (scan) "$laptop wants a scan" else "$laptop wants a photo")
                 .setContentText(if (scan) "Tap, then photograph the page from above" else "Tap to open the camera")
                 .setContentIntent(open)

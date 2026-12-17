@@ -96,7 +96,7 @@ class HotspotWatcher(private val context: Context) {
         notifications.notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle("Your laptop has no internet")
                 .setContentText("Tap to open the hotspot switch. The laptop joins as soon as it's on.")
                 .setContentIntent(PendingIntent.getActivity(context, 7, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))

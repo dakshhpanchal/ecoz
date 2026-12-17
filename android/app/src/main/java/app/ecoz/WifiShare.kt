@@ -60,7 +60,7 @@ object WifiShare {
         notifications.notify(
             noticeId,
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_ecoz)
+                .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                 .setContentTitle("Wi-Fi from $laptop")
                 .setContentText("Save “$ssid” on this phone?")
                 .setContentIntent(save)

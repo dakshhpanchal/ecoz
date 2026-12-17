@@ -30,7 +30,7 @@ object WasThatYou {
         val laptop = Store(context).load()?.name ?: "Your laptop"
         val notifications = channel(context)
         val builder = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_ecoz)
+            .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
@@ -75,7 +75,7 @@ class WasThatYouReceiver : BroadcastReceiver() {
                 else notifications.notify(
                     id.hashCode(),
                     NotificationCompat.Builder(context, WasThatYou.CHANNEL)
-                        .setSmallIcon(R.drawable.ic_stat_ecoz)
+                        .setSmallIcon(R.drawable.ic_stat_ecoz).ecozLook()
                         .setContentTitle(if (outcome.ok) "${pairing.name} is locked" else "Didn't lock ${pairing.name}")
                         .setContentText(if (outcome.ok) "Locked from this phone." else outcome.message)
                         .setAutoCancel(true)
