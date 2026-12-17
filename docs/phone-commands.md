@@ -14,7 +14,7 @@ Three are built in:
 
 ## Adding your own
 
-Write them in `~/.config/penger/commands.toml`: a name, and the program to run with its arguments
+Write them in `~/.config/ecoz/commands.toml`: a name, and the program to run with its arguments
 as a list.
 
 ```toml
@@ -26,7 +26,7 @@ as a list.
 Suspend = false
 ```
 
-If you'd rather write JSON, `~/.config/penger/commands.json` works the same way (the TOML file wins
+If you'd rather write JSON, `~/.config/ecoz/commands.json` works the same way (the TOML file wins
 if both exist):
 
 ```json
@@ -34,7 +34,7 @@ if both exist):
 ```
 
 The file is read each time the phone asks for the list, so there's nothing to restart. Tap
-**Refresh** on the card to see changes. `penger commands` prints what the phone will see.
+**Refresh** on the card to see changes. `ecoz commands` prints what the phone will see.
 
 Things to know:
 
@@ -56,7 +56,7 @@ Commands from the phone are on by default, because the phone can only pick from 
 built-in three are harmless. To switch them off:
 
 ```sh
-penger commands off
+ecoz commands off
 ```
 
 or turn off **Let my phone run these commands** in the app's Settings.

@@ -8,14 +8,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_lastseen as ls
-import penger_moments
+import ecoz_lastseen as ls
+import ecoz_moments
 
 
 class TestLastSeen(unittest.TestCase):
     def setUp(self):
         self.conf = Path(tempfile.mkdtemp())
-        self.moments = penger_moments.Moments(log=lambda *_: None)
+        self.moments = ecoz_moments.Moments(log=lambda *_: None)
         self.now = 1_000_000.0
         self.connected = False
         self.seen = ls.LastSeen(self.conf, self.moments, lambda: "Cafe", lambda: self.connected,

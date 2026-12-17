@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_secrets
+import ecoz_secrets
 
 
 class FakeDBus:
@@ -36,37 +36,37 @@ class FakeRun:
 class TestLockers(unittest.TestCase):
     def test_keepassxc_only_when_running(self):
         bus = FakeDBus()
-        self.assertEqual(penger_secrets.lock_keepassxc(call=bus), "not running")
+        self.assertEqual(ecoz_secrets.lock_keepassxc(call=bus), "not running")
         bus.owners.add("org.keepassxc.KeePassXC.MainWindow")
-        self.assertEqual(penger_secrets.lock_keepassxc(call=bus), "locked")
+        self.assertEqual(ecoz_secrets.lock_keepassxc(call=bus), "locked")
         self.assertEqual(bus.calls[-1][:2], ("org.keepassxc.KeePassXC.MainWindow", "lockAllDatabases"))
 
     def test_ssh_and_gpg_are_fixed_argv(self):
         run = FakeRun()
-        env = dict(penger_secrets.os.environ)
-        penger_secrets.os.environ["SSH_AUTH_SOCK"] = "/run/agent"
+        env = dict(ecoz_secrets.os.environ)
+        ecoz_secrets.os.environ["SSH_AUTH_SOCK"] = "/run/agent"
         try:
-            penger_secrets.lock_ssh(run=run)
+            ecoz_secrets.lock_ssh(run=run)
         finally:
-            penger_secrets.os.environ.clear()
-            penger_secrets.os.environ.update(env)
-        penger_secrets.lock_gpg(run=run)
+            ecoz_secrets.os.environ.clear()
+            ecoz_secrets.os.environ.update(env)
+        ecoz_secrets.lock_gpg(run=run)
         self.assertEqual(run.argvs, [["ssh-add", "-D"], ["gpgconf", "--reload", "gpg-agent"]])
 
     def test_ssh_without_agent(self):
-        env = dict(penger_secrets.os.environ)
-        penger_secrets.os.environ.pop("SSH_AUTH_SOCK", None)
+        env = dict(ecoz_secrets.os.environ)
+        ecoz_secrets.os.environ.pop("SSH_AUTH_SOCK", None)
         try:
             run = FakeRun()
-            self.assertIn("no SSH agent", penger_secrets.lock_ssh(run=run))
+            self.assertIn("no SSH agent", ecoz_secrets.lock_ssh(run=run))
             self.assertEqual(run.argvs, [])
         finally:
-            penger_secrets.os.environ.clear()
-            penger_secrets.os.environ.update(env)
+            ecoz_secrets.os.environ.clear()
+            ecoz_secrets.os.environ.update(env)
 
     def test_keyring_locks_collections_and_closes_kwallet(self):
         bus = FakeDBus(owners={"org.freedesktop.secrets", "org.kde.kwalletd6"})
-        self.assertEqual(penger_secrets.lock_keyring(call=bus), "keyring locked, KWallet closed")
+        self.assertEqual(ecoz_secrets.lock_keyring(call=bus), "keyring locked, KWallet closed")
         methods = [(n, m, a) for n, m, a in bus.calls if m not in ("NameHasOwner", "Get")]
         self.assertEqual(methods, [("org.freedesktop.secrets", "Lock", (["/org/freedesktop/secrets/collection/login"],)),
                                    ("org.kde.kwalletd6", "closeAllWallets", None)])
@@ -82,7 +82,7 @@ class TestLockNow(unittest.TestCase):
 
     def test_off_by_default(self):
         run = FakeRun()
-        self.assertEqual(penger_secrets.lock_now(self.conf, log=lambda _m: None, call=FakeDBus(), run=run), {})
+        self.assertEqual(ecoz_secrets.lock_now(self.conf, log=lambda _m: None, call=FakeDBus(), run=run), {})
         self.assertEqual(run.argvs, [])
 
     def test_only_switched_on_and_failures_dont_stop_others(self):
@@ -93,7 +93,7 @@ class TestLockNow(unittest.TestCase):
             raise RuntimeError("bus gone")
 
         run = FakeRun()
-        results = penger_secrets.lock_now(self.conf, log=lambda _m: None, call=broken, run=run)
+        results = ecoz_secrets.lock_now(self.conf, log=lambda _m: None, call=broken, run=run)
         self.assertEqual(set(results), {"keepassxc", "gpg"})
         self.assertEqual(results["keepassxc"], "not running")  # NameHasOwner failing reads as not running
         self.assertEqual(run.argvs, [["gpgconf", "--reload", "gpg-agent"]])
@@ -106,7 +106,7 @@ class TestGuard(unittest.TestCase):
         (self.conf / "secrets-ssh-on").touch()
         self.idle = 100
         self.locked = []
-        self.guard = penger_secrets.SecretsGuard(self.conf, lambda: self.idle, log=lambda _m: None,
+        self.guard = ecoz_secrets.SecretsGuard(self.conf, lambda: self.idle, log=lambda _m: None,
                                                  lock=lambda: self.locked.append(1), background=lambda fn: fn())
 
     def tearDown(self):

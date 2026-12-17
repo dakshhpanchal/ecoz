@@ -1,8 +1,8 @@
 # The phone in your status bar
 
-`penger status` shows the phone's state in Waybar, Polybar, i3blocks or your shell prompt: its
+`ecoz status` shows the phone's state in Waybar, Polybar, i3blocks or your shell prompt: its
 battery, texts waiting, a call ringing, and whether it's near the laptop. Bars update the moment
-something changes, without polling: `penger status --follow` keeps one connection open to the Penger
+something changes, without polling: `ecoz status --follow` keeps one connection open to the ecoz
 service, and the service writes a new line only when the summary actually differs.
 
 It shows counts and sender names only, never the text of a message.
@@ -11,12 +11,12 @@ It shows counts and sender names only, never the text of a message.
 
 | Command | Prints |
 |---|---|
-| `penger status` | A short description, for reading in a terminal |
-| `penger status --json` | One JSON line, then exits |
-| `penger status --follow` | A JSON line now and another each time something changes; runs until the bar closes it |
-| `penger status --short` | `•` while a text is waiting, otherwise nothing: for a shell prompt |
+| `ecoz status` | A short description, for reading in a terminal |
+| `ecoz status --json` | One JSON line, then exits |
+| `ecoz status --follow` | A JSON line now and another each time something changes; runs until the bar closes it |
+| `ecoz status --short` | `•` while a text is waiting, otherwise nothing: for a shell prompt |
 
-If the Penger service isn't running, `--follow` prints `{"running": false, ...}` once and tries
+If the ecoz service isn't running, `--follow` prints `{"running": false, ...}` once and tries
 again every five seconds until it is back.
 
 ## What a line looks like
@@ -41,12 +41,12 @@ In `~/.config/waybar/config.jsonc`, add `"custom/phone"` to one of the module li
 
 ```jsonc
 "custom/phone": {
-    "exec": "penger status --follow",
+    "exec": "ecoz status --follow",
     "return-type": "json",
     "format": "  {}",
     "tooltip": true,
-    "on-click": "penger app texts",
-    "on-click-right": "penger ring"
+    "on-click": "ecoz app texts",
+    "on-click-right": "ecoz ring"
 }
 ```
 
@@ -68,16 +68,16 @@ with `jq`:
 ```ini
 [module/phone]
 type = custom/script
-exec = penger status --follow | jq --unbuffered -r .text
+exec = ecoz status --follow | jq --unbuffered -r .text
 tail = true
-click-left = penger app texts
+click-left = ecoz app texts
 ```
 
 ## Shell prompt
 
 ```sh
 # bash: a dot before the prompt while a text is waiting
-PS1='$(penger status --short)'"$PS1"
+PS1='$(ecoz status --short)'"$PS1"
 ```
 
 `--short` makes one quick local request each time the prompt is drawn; use `--follow` for anything

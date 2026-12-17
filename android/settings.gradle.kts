@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "penger"
+rootProject.name = "ecoz"
 include(":app")

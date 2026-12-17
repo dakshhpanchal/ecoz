@@ -6,8 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_moments
-import penger_timezone as tz
+import ecoz_moments
+import ecoz_timezone as tz
 
 
 class FakeReply:
@@ -22,7 +22,7 @@ class TestTimezone(unittest.TestCase):
         (self.zoneinfo / "Europe" / "Berlin").write_bytes(b"TZif")
         (self.zoneinfo / "UTC").write_bytes(b"TZif")
         self.conf = Path(tempfile.mkdtemp())
-        self.moments = penger_moments.Moments(log=lambda *_: None)
+        self.moments = ecoz_moments.Moments(log=lambda *_: None)
         self.asked, self.set = [], []
         self.zone = tz.TravelZone(self.conf, self.moments, self.notify, current=lambda: "UTC",
                                   set_zone=self.set.append, run=lambda fn: fn(), zoneinfo=self.zoneinfo)

@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_callnotes as cn
+import ecoz_callnotes as cn
 
 
 class FakeEvents:

@@ -1,6 +1,6 @@
 # Coming and going
 
-Penger already knows two things most tools don't: how near your phone is (its Bluetooth beacon) and
+ecoz already knows two things most tools don't: how near your phone is (its Bluetooth beacon) and
 whether the laptop is locked. The features on this page react when those change. They need
 **Tell the laptop when I'm close** on in the phone app and **Listen for my phone's Bluetooth
 beacon** on in the laptop's Settings.
@@ -28,7 +28,7 @@ with **Lock it now** and **It was me**.
 
 The lock and unlock rules themselves don't change: this only watches.
 
-On by default. Laptop: **Settings → When you come and go**, or `penger was-that-you on|off`.
+On by default. Laptop: **Settings → When you come and go**, or `ecoz was-that-you on|off`.
 
 ## Walk and talk
 
@@ -37,7 +37,7 @@ something from the next room, so you just walk. Once the phone is clearly away f
 call moves to the phone's earpiece. Sit down again and it comes back to the laptop.
 
 - It needs call audio on the laptop: the phone paired with the laptop over Bluetooth (see
-  `penger audio`), and **Calls on the laptop** on in the phone app so the laptop knows a call is on.
+  `ecoz audio`), and **Calls on the laptop** on in the phone app so the laptop knows a call is on.
 - "Away" is the same test auto-lock uses, so it takes about as long: usually half a minute to a
   minute after you leave, by which time you are out of the room. It doesn't happen while you are
   typing on the laptop, and a short dip in the signal doesn't count.
@@ -47,7 +47,7 @@ call moves to the phone's earpiece. Sit down again and it comes back to the lapt
   reconnected after the call, so the next call can be heard on the laptop again.
 
 Nothing runs between calls. On by default. Laptop: **Settings → When you come and go**, or
-`penger walk-talk on|off` and `penger walk-talk-return on|off`.
+`ecoz walk-talk on|off` and `ecoz walk-talk-return on|off`.
 
 ## Welcome back
 
@@ -63,14 +63,14 @@ notifications from Slack and Gmail." Buttons: **Open Texts** and **Call Ravi bac
   asked of the phone, and while you're away the laptop keeps only counters and names.
 - On a network you marked **Public**, the card names nobody.
 
-On by default: **Settings → When you come and go**, or `penger welcome on|off`.
+On by default: **Settings → When you come and go**, or `ecoz welcome on|off`.
 
 ### A one-line summary from Ollama
 
 If you run [Ollama](https://ollama.com/) on the laptop, the card can add one sentence about what the
-texts you missed say. Switch on **Sum up missed texts with Ollama** or run `penger welcome-ollama on`.
-Penger asks the Ollama at `127.0.0.1:11434` only, after the card is already shown, and uses your first
+texts you missed say. Switch on **Sum up missed texts with Ollama** or run `ecoz welcome-ollama on`.
+ecoz asks the Ollama at `127.0.0.1:11434` only, after the card is already shown, and uses your first
 installed model. To pick one, write its name into the setting's file:
-`echo llama3.2 > ~/.config/penger/welcome-ollama-on`. Without Ollama, or if it doesn't answer, the
+`echo llama3.2 > ~/.config/ecoz/welcome-ollama-on`. Without Ollama, or if it doesn't answer, the
 card simply has no extra line. Only while this is on does the laptop keep the texts' words until you
 are back, and they never leave the laptop. Off by default.

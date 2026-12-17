@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 DAEMON = Path(__file__).resolve().parent.parent / "daemon"
 sys.path.insert(0, str(DAEMON))
 
-import penger_clipimage
+import ecoz_clipimage
 from desktop import rich_clipboard, wayland_clipboard
 from desktop.gnome import GnomeDesktop
 
@@ -28,7 +28,7 @@ class TestClipImages(unittest.TestCase):
         self.publish = MagicMock(return_value="delivered")
         self.desktop = MagicMock()
         self.notify = MagicMock()
-        self.images = penger_clipimage.ClipImages(self.conf, self.cache, self.outbox, self.publish,
+        self.images = ecoz_clipimage.ClipImages(self.conf, self.cache, self.outbox, self.publish,
                                                   self.desktop, self.notify)
 
     def test_copied_image_is_offered_quietly_through_the_outbox(self):
@@ -50,10 +50,10 @@ class TestClipImages(unittest.TestCase):
         self.assertEqual(self.publish.call_count, 2)
 
     def test_switched_off_too_big_or_not_png(self):
-        (self.conf / penger_clipimage.IMAGES_OFF_FLAG).touch()
+        (self.conf / ecoz_clipimage.IMAGES_OFF_FLAG).touch()
         self.assertEqual(self.images.laptop_copied(PNG), "skipped")
-        (self.conf / penger_clipimage.IMAGES_OFF_FLAG).unlink()
-        with patch.object(penger_clipimage, "MAX_IMAGE", 10):
+        (self.conf / ecoz_clipimage.IMAGES_OFF_FLAG).unlink()
+        with patch.object(ecoz_clipimage, "MAX_IMAGE", 10):
             self.assertEqual(self.images.laptop_copied(PNG), "skipped")
         self.assertEqual(self.images.laptop_copied(b"GIF89a..."), "skipped")
         self.publish.assert_not_called()
@@ -97,11 +97,11 @@ class TestBackends(unittest.TestCase):
 
 class TestOutboxQuiet(unittest.TestCase):
     def test_quiet_offers_are_marked(self):
-        import penger_daemon
+        import ecoz_daemon
         with tempfile.NamedTemporaryFile(suffix=".png") as f:
-            _, info = penger_daemon.Outbox().add(f.name, quiet=True)
+            _, info = ecoz_daemon.Outbox().add(f.name, quiet=True)
             self.assertTrue(info["quiet"])
-            _, info = penger_daemon.Outbox().add(f.name)
+            _, info = ecoz_daemon.Outbox().add(f.name)
             self.assertFalse(info["quiet"])
 
 

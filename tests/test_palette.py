@@ -9,7 +9,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from penger_ui.palette import score, search  # noqa: E402
+from ecoz_ui.palette import score, search  # noqa: E402
 
 ITEMS = [("Go to Clipboard", "Page", None), ("Send clipboard", "Action", None),
          ("Lock when my phone walks away", "Setting", None), ("Go to Texts", "Page", None)]

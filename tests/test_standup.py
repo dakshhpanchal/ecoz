@@ -7,14 +7,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_moments
-import penger_standup as su
+import ecoz_moments
+import ecoz_standup as su
 
 
 class TestStandUp(unittest.TestCase):
     def setUp(self):
         self.conf = Path(tempfile.mkdtemp())
-        self.moments = penger_moments.Moments(log=lambda *_: None)
+        self.moments = ecoz_moments.Moments(log=lambda *_: None)
         self.now, self.idle, self.sent, self.checks = 0.0, 5.0, [], 0
 
         def idle():

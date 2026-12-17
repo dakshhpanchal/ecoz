@@ -1,4 +1,4 @@
-"""Home page logic: what Penger does for a given status, and what he says."""
+"""Home page logic: what ecoz does for a given status, and what he says."""
 import sys
 import unittest
 from pathlib import Path
@@ -9,8 +9,8 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from penger_ui.home import headline  # noqa: E402
-from penger_ui.mascot import mood  # noqa: E402
+from ecoz_ui.home import headline  # noqa: E402
+from ecoz_ui.mascot import mood  # noqa: E402
 
 
 def status(**kw):

@@ -9,7 +9,7 @@ from unittest.mock import patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_battery as b
+import ecoz_battery as b
 
 
 class TestMeaningful(unittest.TestCase):
@@ -136,14 +136,14 @@ class TestUPower(BatteryCase):
 
 class TestEndpoint(unittest.TestCase):
     def test_phone_posts_its_level(self):
-        import penger_daemon as d
+        import ecoz_daemon as d
         body = json.dumps({"level": 42, "charging": True}).encode()
         handler = d.Handler.__new__(d.Handler)
         handler.headers = {"Content-Length": str(len(body))}
         handler.rfile = io.BytesIO(body)
         sent = {}
         handler._json = lambda code, obj: sent.update(code=code, obj=obj)
-        battery = b.Battery(Path(tempfile.gettempdir()) / "penger-test-none", lambda e: None, lambda *a: None)
+        battery = b.Battery(Path(tempfile.gettempdir()) / "ecoz-test-none", lambda e: None, lambda *a: None)
         with patch.dict(d.FEATURE_POSTS, {"/v1/battery": battery.phone_report}):
             handler._feature_post(d.FEATURE_POSTS["/v1/battery"])
         self.assertEqual(sent["code"], 200)

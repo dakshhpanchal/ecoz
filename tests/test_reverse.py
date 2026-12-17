@@ -7,8 +7,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_presence as presence
-import penger_reverse as rev
+import ecoz_presence as presence
+import ecoz_reverse as rev
 
 TOKEN = "pairing-secret"
 WIFI = {"path": "/dev/wifi", "iface": "wlan0", "ap_capable": True, "active": "/"}
@@ -48,8 +48,8 @@ class TestCredentials(unittest.TestCase):
     def test_both_sides_derive_the_same_from_the_secret_and_day(self):
         # the same vector is checked by hand against ReverseHotspot.kt's derivation
         ssid, password = rev.credentials(TOKEN, day=20000)
-        self.assertEqual((ssid, password), ("Penger-f78a", "66647e00439ee455a6512da7"))
-        self.assertRegex(ssid, r"^Penger-[0-9a-f]{4}$")
+        self.assertEqual((ssid, password), ("ecoz-21c3", "831cf54fbd459ccb18de6af1"))
+        self.assertRegex(ssid, r"^ecoz-[0-9a-f]{4}$")
         self.assertRegex(password, r"^[0-9a-f]{24}$")
         self.assertNotEqual(password, rev.credentials(TOKEN, day=20001)[1])
         self.assertNotEqual(password, rev.credentials("another-secret", day=20000)[1])

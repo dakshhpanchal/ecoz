@@ -1,16 +1,16 @@
-# Ideas: where Penger goes next
+# Ideas: where ecoz goes next
 
-This is the roadmap of things Penger could do. The first part is new: features we have not found in
+This is the roadmap of things ecoz could do. The first part is new: features we have not found in
 Apple Continuity, KDE Connect or GSConnect, Microsoft Phone Link, Samsung Flow, Quick Share,
-Pushbullet or Intel Unison. Each one leans on something Penger already has and the others don't:
+Pushbullet or Intel Unison. Each one leans on something ecoz already has and the others don't:
 Bluetooth proximity in both directions with a distance estimate, knowing whether you're using the
 laptop, Markdown notes on both devices, texts, calls, notifications, and a Linux machine that you
 fully own. Nothing here needs a cloud or an account.
 
 The second part lists features that other ecosystems have and that are already planned or being
-built for Penger.
+built for ecoz.
 
-Every idea follows the same rules as the rest of Penger:
+Every idea follows the same rules as the rest of ecoz:
 
 - **Battery and memory come first.** Features react to events that already happen (the Bluetooth
   beacon, the idle monitor, the `/v1/events` stream, Android broadcasts). No new polling loops, no
@@ -23,7 +23,7 @@ Effort: **S** is a day or two, **M** is about a week, **L** is more than that.
 
 ---
 
-## Invented for Penger
+## Invented for ecoz
 
 Ranked by how much they help compared with how much work they are.
 
@@ -47,16 +47,16 @@ Ranked by how much they help compared with how much work they are.
 | 16 | [Voice jot](#16-voice-jot) | Speak a thought into the phone, find it typed in your notes | M |
 | 17 | [Desk diary](#17-desk-diary) | A daily note of desk time, breaks and calls, kept only on your laptop | S |
 | 18 | [Warmer, colder](#18-warmer-colder) | Find a silent phone by carrying the laptop around and watching the distance | S |
-| 19 | [Search your phone from the launcher](#19-search-your-phone-from-the-launcher) | KRunner, GNOME search and `penger grep` find texts, notes, calls and notifications | M |
+| 19 | [Search your phone from the launcher](#19-search-your-phone-from-the-launcher) | KRunner, GNOME search and `ecoz grep` find texts, notes, calls and notifications | M |
 | 20 | [Touch to send](#20-touch-to-send) | Lay the phone on the palm rest and the laptop offers to send what you're working on | L |
 
 ### 1. Hooks and the phone-near target
 
 **The story.** You want the laptop to mute its speakers when you leave, start Syncthing only while
 the phone is around, turn on your desk lamp through Home Assistant when you sit down, or log every
-missed call to a file. Drop a script into `~/.config/penger/hooks/` named `arrive`, `leave`,
-`call-incoming`, `call-ended`, `text` or `notification`, and Penger runs it. Or skip scripts
-entirely: write a systemd user unit with `WantedBy=penger-phone-near.target` and it starts when the
+missed call to a file. Drop a script into `~/.config/ecoz/hooks/` named `arrive`, `leave`,
+`call-incoming`, `call-ended`, `text` or `notification`, and ecoz runs it. Or skip scripts
+entirely: write a systemd user unit with `WantedBy=ecoz-phone-near.target` and it starts when the
 phone comes close and stops when it goes.
 
 **Why nobody has it.** KDE Connect only runs commands that you press on the phone; running something
@@ -66,8 +66,8 @@ Phone Link, Samsung Flow and Apple have no scripting at all.
 **How it works.** Linux only. The daemon already knows each of these moments; it runs the matching
 executable with `subprocess` and passes details (contact name, number, app, distance) as
 environment variables, never in the command line and never through a shell. For systemd it calls
-`StartUnit`/`StopUnit` on `penger-phone-near.target` over the systemd user D-Bus. It also emits the
-same events as D-Bus signals on `app.penger.Phone`, so other programs can listen without scripts.
+`StartUnit`/`StopUnit` on `ecoz-phone-near.target` over the systemd user D-Bus. It also emits the
+same events as D-Bus signals on `app.ecoz.Phone`, so other programs can listen without scripts.
 Nothing on Android changes.
 
 **Battery and memory.** Zero when no hooks exist: the daemon checks the folder only when an event
@@ -75,7 +75,7 @@ fires. Hooks run as short-lived processes.
 
 **Privacy.** Hooks see message and caller details, but only the user can put scripts in their own
 config folder. Text content is passed only to the `text` and `notification` hooks, and only if
-`penger hooks content on` is set; off by default.
+`ecoz hooks content on` is set; off by default.
 
 **Effort.** S.
 
@@ -172,7 +172,7 @@ command. Android: nothing.
 ### 6. At my desk, on my way out
 
 **The story.** On the bus you think "reply to the landlord email when I'm at my desk". You share it
-from any app to **Penger: At my desk**. When you next sit down at the laptop, it pops up. It works
+from any app to **ecoz: At my desk**. When you next sit down at the laptop, it pops up. It works
 the other way too: in any to-do list, an item tagged `@out` ("take the charger") shows on the phone
 the moment you walk away from the laptop, and `@desk` items show on the laptop when you arrive.
 
@@ -183,7 +183,7 @@ the moment you walk away from the laptop, and `@desk` items show on the laptop w
 with the `@desk` tag, saved with the existing note sync (works offline, syncs later). When the
 laptop announces "phone left" on `/v1/events` (or the connection drops right after the phone was
 near), the phone posts the `@out` items as one notification. Linux: on arrival plus the first
-keypress, the daemon reads tagged items from `~/Notes/Penger` and shows them; ticking one off edits
+keypress, the daemon reads tagged items from `~/Notes/ecoz` and shows them; ticking one off edits
 the Markdown.
 
 **Battery and memory.** Zero: reacts to presence events and note sync that already happen.
@@ -224,7 +224,7 @@ the note has a new dated line, "Call, 12 min", and the note is on your phone too
 about that person.
 
 **How it works.** Linux: on the existing incoming-call event the daemon looks for
-`~/Notes/Penger/People/<contact name>.md` and opens it in a side panel of the call card (or in the
+`~/Notes/ecoz/People/<contact name>.md` and opens it in a side panel of the call card (or in the
 app's Notes page). On hang-up it appends the date and duration. Android: nothing new; the note syncs
 as usual.
 
@@ -257,13 +257,13 @@ you left.
 ### 10. Status bar module
 
 **The story.** In your Waybar or Polybar you see a tiny phone icon: 64%, 2 unread texts, 1.5 m away.
-Click it to open Texts. In your shell prompt, `$(penger status --short)` shows a dot when a text is
+Click it to open Texts. In your shell prompt, `$(ecoz status --short)` shows a dot when a text is
 waiting.
 
 **Why nobody has it.** KDE Connect has community scripts for Polybar that poll it. Nothing ships a
 module, and the scripts poll.
 
-**How it works.** Linux: `penger status --json` prints one line. `penger status --follow` keeps
+**How it works.** Linux: `ecoz status --json` prints one line. `ecoz status --follow` keeps
 reading a Unix socket from the daemon and prints a new line only when something changes, which is
 exactly what Waybar's `exec` with continuous output expects: no polling. Android: nothing.
 
@@ -323,7 +323,7 @@ into your laptop. Tap **Print** in any Android app, pick "Your laptop: Brother H
 **Why nobody has it.** Android only prints to network printers. Printing from the phone through KDE
 Connect has been an open request since 2014 (KDE bug 342267). Nobody else offers it.
 
-**How it works.** Android: Penger registers a `PrintService` (`android.printservice`), enabled once
+**How it works.** Android: ecoz registers a `PrintService` (`android.printservice`), enabled once
 in Settings → Connected devices → Printing. It lists the laptop's printers and sends the job's PDF
 over the existing connection. Linux: printers come from `lpstat -e`; the daemon prints with
 `lp -d <printer> <file>`, where the printer must be one from that list and the file is its own
@@ -346,7 +346,7 @@ when you open it. If you'd like it to wake from sleep for this, one setup comman
 **How it works.** Android: `AlarmManager.getNextAlarmClock()` needs no permission; the phone sends it
 on connect and again on `ACTION_NEXT_ALARM_CLOCK_CHANGED`. Linux: the daemon writes a transient
 systemd user timer (`systemd-run --user --on-calendar=...`) for 30 minutes earlier that starts
-`penger-before-alarm.target`; you hang your own units off it. Waking from suspend needs `rtcwake`
+`ecoz-before-alarm.target`; you hang your own units off it. Waking from suspend needs `rtcwake`
 and a one-time polkit rule, so it is a separate, explained option.
 
 **Battery and memory.** Zero on the phone. The laptop only does work you've asked it to do.
@@ -358,7 +358,7 @@ and a one-time polkit rule, so it is a separate, explained option.
 ### 15. Spending log from bank texts
 
 **The story.** Every "Rs 450 debited from A/c XX1234 at SWIGGY" text quietly turns into a row in
-`~/Notes/Penger/Spending/2026-12.md`: date, amount, where, which card. At the end of the month the
+`~/Notes/ecoz/Spending/2026-12.md`: date, amount, where, which card. At the end of the month the
 note has totals per merchant. Open it in any editor, or in the Notes tab on the phone.
 
 **Why nobody has it.** Budgeting apps that read bank texts send them to their own servers. None of
@@ -379,7 +379,7 @@ excluded from note sync unless you ask.
 
 ### 16. Voice jot
 
-**The story.** Walking the dog, you have an idea. Tap the Penger tile, speak for 20 seconds, tap
+**The story.** Walking the dog, you have an idea. Tap the ecoz tile, speak for 20 seconds, tap
 again. When the phone next reaches the laptop, the words appear as text in your `Inbox` note. No
 model installed? The recording is linked in the note instead.
 
@@ -402,7 +402,7 @@ the laptop has it.
 
 ### 17. Desk diary
 
-**The story.** At the end of each day Penger writes a short note: 6 h 20 at the desk, 4 breaks, the
+**The story.** At the end of each day ecoz writes a short note: 6 h 20 at the desk, 4 breaks, the
 longest stretch 1 h 50, calls with Ravi (12 min) and the bank (4 min). Look back on a week and see
 where it went.
 
@@ -410,7 +410,7 @@ where it went.
 were physically at your laptop.
 
 **How it works.** Linux: the daemon already sees arrive, leave, idle and calls. It adds them to a
-small daily summary and writes `~/Notes/Penger/Diary/2026-12-10.md` at midnight or at shutdown.
+small daily summary and writes `~/Notes/ecoz/Diary/2026-12-10.md` at midnight or at shutdown.
 Android: nothing.
 
 **Battery and memory.** Zero.
@@ -443,7 +443,7 @@ back to normal when you close it. Android: nothing; the beacon is already on.
 
 **The story.** Press Alt+Space in KDE, or the Super key in GNOME, and type "tracking number".
 Results include the text from the courier, the note where you saved it and yesterday's notification
-about it. In a terminal, `penger grep invoice` prints the same.
+about it. In a terminal, `ecoz grep invoice` prints the same.
 
 **Why nobody has it.** Phone Link can search texts inside its own window. Nobody puts texts, notes,
 call history and recent notifications into the desktop's own search.
@@ -470,7 +470,7 @@ same works for the clipboard, or the page open in the browser.
 **Why nobody has it.** Huawei's OneHop does this, but only between Huawei devices with an NFC tag on
 the laptop. Nobody does it with ordinary Bluetooth, and nobody on Linux.
 
-**How it works.** Linux: during pairing, Penger asks you to lay the phone on the palm rest once and
+**How it works.** Linux: during pairing, ecoz asks you to lay the phone on the palm rest once and
 records its signal strength. Later, a reading that strong, held for 2 seconds, triggers the bubble.
 What to offer comes from the focused window (the file open in the editor or viewer through the
 desktop backend, or the browser extension planned for handoff), else the clipboard. Sending reuses
@@ -487,12 +487,12 @@ that it doesn't pop up by mistake.
 
 ## From other ecosystems
 
-These ideas exist elsewhere in some form, and are already planned or being built for Penger.
+These ideas exist elsewhere in some form, and are already planned or being built for ecoz.
 
 - **Battery panel:** the phone's battery level and charging state on the laptop.
 - **Pause media on calls:** laptop music and video pause when the phone rings.
 - **Ring the laptop:** make the laptop play a sound from the phone.
-- **`penger notify` / `penger done`:** send a notification to the phone from scripts, or when a long command finishes.
+- **`ecoz notify` / `ecoz done`:** send a notification to the phone from scripts, or when a long command finishes.
 - **Phone timers:** start and see the phone's timers from the laptop.
 - **Desk mode Do Not Disturb:** the phone goes quiet while you're at the laptop.
 - **Focus sync:** Do Not Disturb on one device turns it on for the other.

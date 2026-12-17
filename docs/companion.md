@@ -1,24 +1,24 @@
-# Keeping Penger running on the phone
+# Keeping ecoz running on the phone
 
-Android stops apps that run in the background to save battery, and Penger's connection to the
+Android stops apps that run in the background to save battery, and ecoz's connection to the
 laptop is such an app. There are two ways to keep it running.
 
 ## Link the laptop as a companion device (recommended)
 
-After pairing, the phone app shows **Keep Penger connected**. Tap **Choose laptop**, and Android
+After pairing, the phone app shows **Keep ecoz connected**. Tap **Choose laptop**, and Android
 opens its own device picker, the same one a smartwatch app uses. Pick your laptop. It is listed
 once the laptop and the phone are paired over Bluetooth, as they are for hearing calls on the laptop
-(`penger audio`). That is all: Penger asks only once, and **Not now** hides the card for good.
+(`ecoz audio`). That is all: ecoz asks only once, and **Not now** hides the card for good.
 
 What Android gives a companion app:
 
-- **No battery optimisation.** Penger is kept out of Doze and app standby restrictions without the
+- **No battery optimisation.** ecoz is kept out of Doze and app standby restrictions without the
   **Battery → Unrestricted** setting. The app stops suggesting that setting once this is done.
-- **Woken when the laptop is back** (Android 12 and later). Android tells Penger when the laptop's
-  Bluetooth connection to the phone comes and goes, and lets Penger start its connection from the
+- **Woken when the laptop is back** (Android 12 and later). Android tells ecoz when the laptop's
+  Bluetooth connection to the phone comes and goes, and lets ecoz start its connection from the
   background then, even after Android stopped it.
 
-Without it, everything still works: set **Battery** to **Unrestricted** for Penger in the app's
+Without it, everything still works: set **Battery** to **Unrestricted** for ecoz in the app's
 settings instead (the app offers a button).
 
 ## What it saves
@@ -44,5 +44,5 @@ What it doesn't change:
   retries as before.
 - The proximity beacon, auto-lock and unlock don't use these reports. They keep their own Bluetooth
   beacon and their own timings.
-- Being out of battery optimisation lets Penger use the network during Doze. Penger adds no timers
+- Being out of battery optimisation lets ecoz use the network during Doze. ecoz adds no timers
   or wake locks for it: the connection is the same one as before.

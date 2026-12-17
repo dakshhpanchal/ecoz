@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_desk
+import ecoz_desk
 
 
 class TestDesk(unittest.TestCase):
@@ -13,7 +13,7 @@ class TestDesk(unittest.TestCase):
         self.snap = {"state": "near"}
         self.idle = 5
         self.locked = False
-        self.desk = penger_desk.Desk(lambda: self.snap, lambda: self.idle, lambda: self.locked)
+        self.desk = ecoz_desk.Desk(lambda: self.snap, lambda: self.idle, lambda: self.locked)
 
     def test_near_and_in_use_enters(self):
         self.assertTrue(self.desk.evaluate())

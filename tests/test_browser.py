@@ -16,12 +16,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "daemon"))
 
-import penger_browser
+import ecoz_browser
 
 
 def load_host():
-    path = REPO / "integrations" / "browser" / "penger-browser-host"
-    loader = importlib.machinery.SourceFileLoader("penger_browser_host", str(path))
+    path = REPO / "integrations" / "browser" / "ecoz-browser-host"
+    loader = importlib.machinery.SourceFileLoader("ecoz_browser_host", str(path))
     spec = importlib.util.spec_from_loader(loader.name, loader)
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
@@ -36,7 +36,7 @@ def frame(obj):
 class TestBrowser(unittest.TestCase):
     def setUp(self):
         self.events = []
-        self.browser = penger_browser.Browser(lambda e: self.events.append(e) or "delivered", clock=lambda: 1000)
+        self.browser = ecoz_browser.Browser(lambda e: self.events.append(e) or "delivered", clock=lambda: 1000)
 
     def test_one_tab_is_a_link(self):
         code, reply = self.browser.answer({"op": "tab", "url": "https://example.org/a", "title": "A"})
@@ -63,7 +63,7 @@ class TestBrowser(unittest.TestCase):
     def test_tabs_are_capped(self):
         tabs = [{"url": f"https://e.example/{i}", "title": str(i)} for i in range(200)]
         self.browser.answer({"op": "tabs", "tabs": tabs})
-        self.assertEqual(len(json.loads(self.events[0]["value"])["tabs"]), penger_browser.MAX_TABS)
+        self.assertEqual(len(json.loads(self.events[0]["value"])["tabs"]), ecoz_browser.MAX_TABS)
 
     def test_a_single_web_tab_is_a_plain_link(self):
         self.browser.answer({"op": "tabs", "tabs": [{"url": "https://a.example/", "title": "A"}]})
@@ -83,7 +83,7 @@ class TestBrowser(unittest.TestCase):
         self.assertEqual([l["url"] for l in reply["links"]], ["https://one.example/", "https://two.example/"])
         for i in range(40):
             self.browser.phone_link(f"https://n.example/{i}")
-        self.assertEqual(len(self.browser.recent()), penger_browser.RECENT)
+        self.assertEqual(len(self.browser.recent()), ecoz_browser.RECENT)
 
     def test_unknown_op(self):
         self.assertEqual(self.browser.answer({"op": "rm -rf"})[0], 400)
@@ -119,7 +119,7 @@ class TestNativeHost(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             reply = self.host.call_service({"op": "recent"}, conf=Path(tmp))
         self.assertFalse(reply["ok"])
-        self.assertIn("penger pair", reply["error"])
+        self.assertIn("ecoz pair", reply["error"])
 
 
 class TestExtension(unittest.TestCase):
@@ -129,7 +129,7 @@ class TestExtension(unittest.TestCase):
         extension_id = "".join(chr(ord("a") + int(c, 16)) for c in digest)
         self.assertIn(f'EXTENSION_ID="{extension_id}"', (REPO / "install.sh").read_text())
         self.assertNotIn("host_permissions", manifest)  # the extension has no network access of its own
-        self.assertEqual(manifest["browser_specific_settings"]["gecko"]["id"], "penger@penger.app")
+        self.assertEqual(manifest["browser_specific_settings"]["gecko"]["id"], "ecoz@ecoz.app")
 
     def test_installer_registers_host_for_present_browsers(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -140,10 +140,10 @@ class TestExtension(unittest.TestCase):
                    "XDG_CONFIG_HOME": str(home / ".config")}
             res = subprocess.run([str(REPO / "install.sh"), "--no-start"], env=env, capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, res.stderr)
-            firefox = json.loads((home / ".mozilla" / "native-messaging-hosts" / "app.penger.browser.json").read_text())
+            firefox = json.loads((home / ".mozilla" / "native-messaging-hosts" / "app.ecoz.browser.json").read_text())
             chromium = json.loads((home / ".config" / "chromium" / "NativeMessagingHosts"
-                                   / "app.penger.browser.json").read_text())
-            self.assertEqual(firefox["allowed_extensions"], ["penger@penger.app"])
+                                   / "app.ecoz.browser.json").read_text())
+            self.assertEqual(firefox["allowed_extensions"], ["ecoz@ecoz.app"])
             self.assertTrue(chromium["allowed_origins"][0].startswith("chrome-extension://"))
             self.assertTrue(os.access(firefox["path"], os.X_OK))
             self.assertFalse((home / ".config" / "google-chrome").exists())  # absent browsers are left alone

@@ -6,10 +6,10 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_media
+import ecoz_media
 
 
-class FakePlayers(penger_media.MediaPauser):
+class FakePlayers(ecoz_media.MediaPauser):
     """MediaPauser with the D-Bus calls replaced by a dict of player -> status."""
 
     def __init__(self, conf, players):
@@ -73,7 +73,7 @@ class TestMediaPause(unittest.TestCase):
         from gi.repository import GLib
         bus = MagicMock()
         bus.call_sync.return_value = GLib.Variant("(as)", (["org.mpris.MediaPlayer2.mpv", ":1.4", "org.kde.foo"],))
-        self.assertEqual(penger_media.MediaPauser(self.conf, bus=bus).players(), ["org.mpris.MediaPlayer2.mpv"])
+        self.assertEqual(ecoz_media.MediaPauser(self.conf, bus=bus).players(), ["org.mpris.MediaPlayer2.mpv"])
 
 
 if __name__ == "__main__":

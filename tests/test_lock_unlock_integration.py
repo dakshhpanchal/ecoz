@@ -9,8 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
 from desktop.base import DesktopEnvironment, DesktopCapabilities
 from desktop import set_desktop
-import penger_lock
-import penger_unlock
+import ecoz_lock
+import ecoz_unlock
 
 
 class MockDesktop(DesktopEnvironment):
@@ -48,17 +48,17 @@ class TestLockUnlockIntegration(unittest.TestCase):
         mock_desktop = MockDesktop(locked=False, idle=45.0)
         set_desktop(mock_desktop)
 
-        # Confirm penger_lock.screen_is_locked and idle_seconds delegate to desktop
-        self.assertFalse(penger_lock.screen_is_locked())
-        self.assertEqual(penger_lock.idle_seconds(), 45.0)
+        # Confirm ecoz_lock.screen_is_locked and idle_seconds delegate to desktop
+        self.assertFalse(ecoz_lock.screen_is_locked())
+        self.assertEqual(ecoz_lock.idle_seconds(), 45.0)
 
         # Test AutoLock arms when phone is near, locks when away
         presence = MagicMock(return_value={"rssi": -50, "seen_seconds_ago": 1.0})
-        guard = penger_lock.AutoLock(
+        guard = ecoz_lock.AutoLock(
             presence=presence,
-            is_locked=penger_lock.screen_is_locked,
-            idle_seconds=penger_lock.idle_seconds,
-            lock=penger_lock.lock_screen
+            is_locked=ecoz_lock.screen_is_locked,
+            idle_seconds=ecoz_lock.idle_seconds,
+            lock=ecoz_lock.lock_screen
         )
 
         now = 100.0
@@ -82,11 +82,11 @@ class TestLockUnlockIntegration(unittest.TestCase):
         set_desktop(mock_desktop)
 
         presence = MagicMock(return_value={"rssi": -50, "seen_seconds_ago": 1.0})
-        guard = penger_lock.AutoLock(
+        guard = ecoz_lock.AutoLock(
             presence=presence,
-            is_locked=penger_lock.screen_is_locked,
-            idle_seconds=penger_lock.idle_seconds,
-            lock=penger_lock.lock_screen
+            is_locked=ecoz_lock.screen_is_locked,
+            idle_seconds=ecoz_lock.idle_seconds,
+            lock=ecoz_lock.lock_screen
         )
 
         now = 100.0

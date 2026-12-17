@@ -12,7 +12,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "daemon"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import penger_handoff
+import ecoz_handoff
 from test_browser import load_host
 
 
@@ -22,51 +22,51 @@ def player(name="org.mpris.MediaPlayer2.mpv", status="Playing", url="", title=""
 
 class TestLinks(unittest.TestCase):
     def test_clock(self):
-        self.assertEqual(penger_handoff.clock(754), "12:34")
-        self.assertEqual(penger_handoff.clock(3754), "1:02:34")
+        self.assertEqual(ecoz_handoff.clock(754), "12:34")
+        self.assertEqual(ecoz_handoff.clock(3754), "1:02:34")
 
     def test_youtube_deep_link_replaces_t(self):
-        self.assertEqual(penger_handoff.deep_link("https://www.youtube.com/watch?v=abc&t=3s", 754.9),
+        self.assertEqual(ecoz_handoff.deep_link("https://www.youtube.com/watch?v=abc&t=3s", 754.9),
                          "https://www.youtube.com/watch?v=abc&t=754s")
-        self.assertEqual(penger_handoff.deep_link("https://youtu.be/abc", 60), "https://youtu.be/abc?t=60s")
-        self.assertEqual(penger_handoff.deep_link("https://example.org/v", 60), "https://example.org/v")
-        self.assertEqual(penger_handoff.deep_link("https://youtu.be/abc", 2), "https://youtu.be/abc")
+        self.assertEqual(ecoz_handoff.deep_link("https://youtu.be/abc", 60), "https://youtu.be/abc?t=60s")
+        self.assertEqual(ecoz_handoff.deep_link("https://example.org/v", 60), "https://example.org/v")
+        self.assertEqual(ecoz_handoff.deep_link("https://youtu.be/abc", 2), "https://youtu.be/abc")
 
 
 class TestChoose(unittest.TestCase):
     def test_playing_media_with_an_address_wins(self):
-        item = penger_handoff.choose(
+        item = ecoz_handoff.choose(
             [{"url": "https://news.example/", "title": "News", "focused": True, "lastAccessed": 5}],
             [player(url="https://www.youtube.com/watch?v=x", title="Talk", position=754)])
         self.assertEqual(item, {"url": "https://www.youtube.com/watch?v=x&t=754s", "title": "Talk at 12:34"})
 
     def test_local_files_are_never_offered(self):
-        self.assertIsNone(penger_handoff.choose([], [player(url="file:///home/me/film.mkv", title="Film")]))
+        self.assertIsNone(ecoz_handoff.choose([], [player(url="file:///home/me/film.mkv", title="Film")]))
 
     def test_focused_tab(self):
         tabs = [{"url": "https://a.example/", "title": "A", "focused": False, "lastAccessed": 99},
                 {"url": "https://b.example/", "title": "B", "focused": True, "lastAccessed": 1}]
-        self.assertEqual(penger_handoff.choose(tabs, []), {"url": "https://b.example/", "title": "B"})
+        self.assertEqual(ecoz_handoff.choose(tabs, []), {"url": "https://b.example/", "title": "B"})
 
     def test_youtube_tab_gets_the_browser_players_position(self):
         tabs = [{"url": "https://www.youtube.com/watch?v=k", "title": "Great talk - YouTube", "focused": True,
                  "lastAccessed": 1}]
         playing = [player(name="org.mpris.MediaPlayer2.firefox.instance_1_23", title="Great talk", position=61)]
-        self.assertEqual(penger_handoff.choose(tabs, playing),
+        self.assertEqual(ecoz_handoff.choose(tabs, playing),
                          {"url": "https://www.youtube.com/watch?v=k&t=61s", "title": "Great talk at 1:01"})
 
     def test_paused_media_only_without_a_tab(self):
         paused = [player(status="Paused", url="https://v.example/x", title="Clip", position=10)]
         tab = [{"url": "https://a.example/", "title": "A", "focused": True, "lastAccessed": 1}]
-        self.assertEqual(penger_handoff.choose(tab, paused)["url"], "https://a.example/")
-        self.assertEqual(penger_handoff.choose([], paused), {"url": "https://v.example/x", "title": "Clip at 0:10"})
+        self.assertEqual(ecoz_handoff.choose(tab, paused)["url"], "https://a.example/")
+        self.assertEqual(ecoz_handoff.choose([], paused), {"url": "https://v.example/x", "title": "Clip at 0:10"})
 
 
 class TestPlayers(unittest.TestCase):
     def test_reads_url_title_and_position_and_skips_the_phone(self):
         def call(name, path, iface, method, args=None, reply=None):
             if method == "ListNames":
-                return (["org.mpris.MediaPlayer2.mpv", "org.mpris.MediaPlayer2.penger_phone", "org.kde.foo",
+                return (["org.mpris.MediaPlayer2.mpv", "org.mpris.MediaPlayer2.ecoz_phone", "org.kde.foo",
                          "org.mpris.MediaPlayer2.gone"],)
             if name.endswith("gone"):
                 raise RuntimeError("no reply")
@@ -74,7 +74,7 @@ class TestPlayers(unittest.TestCase):
             return ({"PlaybackStatus": "Playing", "Position": 754_000_000,
                      "Metadata": {"xesam:url": "https://youtu.be/q", "xesam:title": "Q"}},)
 
-        self.assertEqual(penger_handoff.players(call),
+        self.assertEqual(ecoz_handoff.players(call),
                          [player(url="https://youtu.be/q", title="Q", position=754.0)])
 
 
@@ -84,7 +84,7 @@ class TestHandoff(unittest.TestCase):
         self.conf = Path(self.tmp.name)
         self.events = []
         self.idle = 3
-        self.handoff = penger_handoff.Handoff(
+        self.handoff = ecoz_handoff.Handoff(
             self.conf, lambda e: self.events.append(e) or "delivered", idle_seconds=lambda: self.idle,
             log=lambda _m: None, find=lambda: {"url": "https://a.example/", "title": "A"},
             background=lambda fn: fn())
@@ -129,7 +129,7 @@ class TestBrowserSocket(unittest.TestCase):
             thread.start()
             host.write_message(browser_out, {"op": "listen"})
             self.assertEqual(host.read_message(browser_in), {"listening": True})
-            folder = runtime / "penger"
+            folder = runtime / "ecoz"
             self.assertEqual(oct(folder.stat().st_mode & 0o777), "0o700")
 
             def browser():
@@ -139,7 +139,7 @@ class TestBrowserSocket(unittest.TestCase):
 
             answering = threading.Thread(target=browser)
             answering.start()
-            tabs = penger_handoff.ask_browsers(folder)
+            tabs = ecoz_handoff.ask_browsers(folder)
             answering.join(5)
             self.assertEqual(tabs, [{"url": "https://a.example/p", "title": "Page", "focused": True,
                                      "lastAccessed": 7}])
@@ -159,7 +159,7 @@ class TestBrowserSocket(unittest.TestCase):
             code = host.main(io.BytesIO(struct.pack("=I", len(data)) + data), out, Path(tmp), Path(tmp))
             self.assertEqual(code, 0)
             self.assertEqual(host.read_message(io.BytesIO(out.getvalue())), {"listening": False})
-            self.assertFalse((Path(tmp) / "penger").exists())
+            self.assertFalse((Path(tmp) / "ecoz").exists())
 
     def test_stale_socket_is_removed(self):
         import socket
@@ -168,7 +168,7 @@ class TestBrowserSocket(unittest.TestCase):
             s = socket.socket(socket.AF_UNIX)
             s.bind(str(path))
             s.close()  # bound but nobody listening: connection refused
-            self.assertEqual(penger_handoff.ask_browsers(Path(tmp), timeout=1), [])
+            self.assertEqual(ecoz_handoff.ask_browsers(Path(tmp), timeout=1), [])
             self.assertFalse(path.exists())
 
 

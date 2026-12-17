@@ -27,7 +27,7 @@ async function showRecent() {
   if (!reply?.ok) {
     const li = document.createElement("li");
     li.className = "dim";
-    li.textContent = reply?.error || "Couldn't reach Penger.";
+    li.textContent = reply?.error || "Couldn't reach ecoz.";
     list.append(li);
     return;
   }

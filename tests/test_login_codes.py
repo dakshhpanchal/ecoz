@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 DAEMON = Path(__file__).resolve().parent.parent / "daemon"
 sys.path.insert(0, str(DAEMON))
 
-import penger_codes
+import ecoz_codes
 from desktop import rich_clipboard, wayland_clipboard
 from desktop.base import DesktopEnvironment
 from desktop.kde import KdeDesktop
@@ -34,17 +34,17 @@ def message(code, app="Bank"):
 
 class TestParse(unittest.TestCase):
     def test_accepts_digit_and_mixed_codes(self):
-        self.assertEqual(penger_codes.parse(message("123456")), ("123456", "Bank"))
-        self.assertEqual(penger_codes.parse(message("AB12CD")), ("AB12CD", "Bank"))
+        self.assertEqual(ecoz_codes.parse(message("123456")), ("123456", "Bank"))
+        self.assertEqual(ecoz_codes.parse(message("AB12CD")), ("AB12CD", "Bank"))
 
     def test_refuses_anything_else(self):
         for bad in ("12", "12345678901", "ABCDEF", "12 34", "12;rm", "", "12\n34"):
-            self.assertIsNone(penger_codes.parse(message(bad)), bad)
-        self.assertIsNone(penger_codes.parse("not json"))
-        self.assertIsNone(penger_codes.parse(json.dumps(["123456"])))
+            self.assertIsNone(ecoz_codes.parse(message(bad)), bad)
+        self.assertIsNone(ecoz_codes.parse("not json"))
+        self.assertIsNone(ecoz_codes.parse(json.dumps(["123456"])))
 
     def test_missing_app_name(self):
-        self.assertEqual(penger_codes.parse(json.dumps({"code": "4821"})), ("4821", "your phone"))
+        self.assertEqual(ecoz_codes.parse(json.dumps({"code": "4821"})), ("4821", "your phone"))
 
 
 class TestLoginCodes(unittest.TestCase):
@@ -57,7 +57,7 @@ class TestLoginCodes(unittest.TestCase):
         self.desktop.set_clipboard_secret.return_value = self.clear
         self.remembered = []
         FakeTimer.made = []
-        self.codes = penger_codes.LoginCodes(self.conf, self.call, self.desktop, self.remembered.append,
+        self.codes = ecoz_codes.LoginCodes(self.conf, self.call, self.desktop, self.remembered.append,
                                              timer=FakeTimer)
 
     def shown(self):
@@ -89,13 +89,13 @@ class TestLoginCodes(unittest.TestCase):
         self.assertFalse(self.codes.action_invoked(77, "copy"))
 
     def test_autocopy_copies_without_asking(self):
-        (self.conf / penger_codes.AUTOCOPY_FLAG).touch()
+        (self.conf / ecoz_codes.AUTOCOPY_FLAG).touch()
         self.codes.receive(message("482193"))
         self.desktop.set_clipboard_secret.assert_called_once_with("482193")
         self.assertEqual(self.shown()["buttons"], [])
 
     def test_autocopy_falls_back_to_asking_when_the_clipboard_fails(self):
-        (self.conf / penger_codes.AUTOCOPY_FLAG).touch()
+        (self.conf / ecoz_codes.AUTOCOPY_FLAG).touch()
         self.desktop.set_clipboard_secret.return_value = None
         self.codes.receive(message("482193"))
         self.assertEqual(self.shown()["buttons"], ["copy", "Copy code"])

@@ -7,7 +7,7 @@ from unittest.mock import patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_daemon as d
+import ecoz_daemon as d
 
 
 class TestTransferLog(unittest.TestCase):
@@ -70,8 +70,8 @@ class TestNotesEndpoint(unittest.TestCase):
     def test_sync_merges_and_records_the_time(self):
         import io
         import json
-        import penger_notes
-        with tempfile.TemporaryDirectory() as tmp, patch.object(penger_notes, "NOTES_DIR", Path(tmp)):
+        import ecoz_notes
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ecoz_notes, "NOTES_DIR", Path(tmp)):
             body = json.dumps({"notes": [{"id": "phone-note-1", "title": "Milk", "kind": "todo",
                                           "body": "- [ ] milk\n", "changed": True, "deleted": False}]}).encode()
             handler = d.Handler.__new__(d.Handler)

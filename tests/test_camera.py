@@ -10,8 +10,8 @@ from unittest.mock import MagicMock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import penger_camera
-import penger_imaging
+import ecoz_camera
+import ecoz_imaging
 from test_photos import FakeRequest
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
@@ -26,7 +26,7 @@ class TestCamera(unittest.TestCase):
         self.status = "delivered"
         self.notes = []
         self.copied = []
-        self.camera = penger_camera.Camera(
+        self.camera = ecoz_camera.Camera(
             lambda e, queue_offline=True: self.events.append(e) or self.status,
             lambda png: self.copied.append(png), lambda *a: self.notes.append(a), folder=lambda: self.folder)
 
@@ -77,7 +77,7 @@ class TestCamera(unittest.TestCase):
     def test_scan_without_opencv_keeps_the_photo(self):
         path = Path(self.tmp.name) / "Scan 1.jpg"
         path.write_bytes(JPEG)
-        self.camera._run = MagicMock(return_value=MagicMock(returncode=penger_camera.SCAN_NO_OPENCV))
+        self.camera._run = MagicMock(return_value=MagicMock(returncode=ecoz_camera.SCAN_NO_OPENCV))
         final, note = self.camera.straighten(path)
         self.assertEqual(final, path)
         self.assertIn("python3-opencv", note)
@@ -111,26 +111,26 @@ class TestCamera(unittest.TestCase):
 
     def test_cli(self):
         said = []
-        penger_camera.camera_cli("scan")([], lambda m, failed=False: said.append((m, failed)),
+        ecoz_camera.camera_cli("scan")([], lambda m, failed=False: said.append((m, failed)),
                                         ask=lambda body: {"ok": True, "status": "dropped"})
         self.assertTrue(said[0][1])
-        penger_camera.camera_cli("photo")([], lambda m, failed=False: said.append((m, failed)),
+        ecoz_camera.camera_cli("photo")([], lambda m, failed=False: said.append((m, failed)),
                                          ask=lambda body: {"ok": True, "status": "delivered"})
         self.assertFalse(said[1][1])
 
 
 class TestImaging(unittest.TestCase):
     def test_corner_order(self):
-        corners = penger_imaging.order_corners([(100, 210), (10, 200), (0, 0), (110, 10)])
+        corners = ecoz_imaging.order_corners([(100, 210), (10, 200), (0, 0), (110, 10)])
         self.assertEqual(corners, [(0, 0), (110, 10), (100, 210), (10, 200)])
-        self.assertEqual(penger_imaging.page_size(corners), (110, 200))
+        self.assertEqual(ecoz_imaging.page_size(corners), (110, 200))
 
     def test_scan_without_opencv(self):
         import importlib.util
         if importlib.util.find_spec("cv2") is not None:
             self.skipTest("OpenCV is installed")
-        out = subprocess.run([sys.executable, "-I", str(penger_camera.IMAGING), "scan", "/nonexistent", "/tmp/x.jpg"])
-        self.assertEqual(out.returncode, penger_camera.SCAN_NO_OPENCV)
+        out = subprocess.run([sys.executable, "-I", str(ecoz_camera.IMAGING), "scan", "/nonexistent", "/tmp/x.jpg"])
+        self.assertEqual(out.returncode, ecoz_camera.SCAN_NO_OPENCV)
 
 
 if __name__ == "__main__":

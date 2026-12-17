@@ -1,4 +1,4 @@
-"""penger notify and penger done: what reaches the phone, and that done passes the exit code through."""
+"""ecoz notify and ecoz done: what reaches the phone, and that done passes the exit code through."""
 import json
 import unittest
 from pathlib import Path
@@ -7,7 +7,7 @@ from unittest.mock import patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_tasks as t
+import ecoz_tasks as t
 
 
 class Recorder:
@@ -31,7 +31,7 @@ class TestCheck(unittest.TestCase):
         self.assertTrue(t.check("notify", "[1]"))
 
     def test_daemon_accepts_only_well_formed(self):
-        import penger_daemon as d
+        import ecoz_daemon as d
         allowed = ("notify",)
         self.assertIsNone(d.check_item("notify", t.notification("Hi"), allowed))
         self.assertEqual(d.check_item("notify", "{}", allowed), "bad notification")
@@ -72,7 +72,7 @@ class TestDone(unittest.TestCase):
     def test_missing_command_is_127(self):
         push = Recorder()
         with patch("sys.stderr"):
-            self.assertEqual(t.run_command(["/nonexistent/penger-test"], push), 127)
+            self.assertEqual(t.run_command(["/nonexistent/ecoz-test"], push), 127)
         self.assertIn("exit 127", push.sent[0][1]["title"])
 
     def test_still_exits_with_the_code_when_the_service_is_down(self):
@@ -130,7 +130,7 @@ class TestTimer(unittest.TestCase):
             self.assertEqual(t.check("timer", json.dumps(bad)), "bad timer")
 
     def test_daemon_accepts_timers(self):
-        import penger_daemon as d
+        import ecoz_daemon as d
         self.assertIsNone(d.check_item("timer", json.dumps({"seconds": 60}), ("timer",)))
 
 

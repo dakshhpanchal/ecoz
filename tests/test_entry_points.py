@@ -36,7 +36,7 @@ def undefined_globals(path):
 class TestNoUndefinedNames(unittest.TestCase):
     def test_every_daemon_module_defines_what_it_uses(self):
         for path in sorted(DAEMON.glob("*.py")) + sorted((DAEMON / "desktop").glob("*.py")) \
-                + sorted((DAEMON / "penger_ui").glob("*.py")):
+                + sorted((DAEMON / "ecoz_ui").glob("*.py")):
             with self.subTest(module=path.name):
                 self.assertEqual(undefined_globals(path), set())
 
@@ -45,7 +45,7 @@ class TestAppText(unittest.TestCase):
     def test_titles_are_valid_markup(self):
         # Adw reads row and group titles as Pango markup: a bare "&" blanks the title
         import re
-        for path in (DAEMON / "penger_ui").glob("*.py"):
+        for path in (DAEMON / "ecoz_ui").glob("*.py"):
             for text in re.findall(r'(?:title|subtitle|description)="([^"]*)"', path.read_text()):
                 with self.subTest(file=path.name, title=text):
                     self.assertNotRegex(text, r"&(?!amp;|lt;|gt;|quot;|apos;)")
@@ -53,12 +53,12 @@ class TestAppText(unittest.TestCase):
 
 class TestTrayActions(unittest.TestCase):
     def test_pair_opens_the_app_on_its_pairing_dialog(self):
-        import penger_tray
-        tray = penger_tray.PengerTray.__new__(penger_tray.PengerTray)
+        import ecoz_tray
+        tray = ecoz_tray.EcozTray.__new__(ecoz_tray.EcozTray)
         with patch("subprocess.Popen") as popen:
             tray._app("pair")
         args = popen.call_args[0][0]
-        self.assertEqual(Path(args[2]).name, "penger_app.py")
+        self.assertEqual(Path(args[2]).name, "ecoz_app.py")
         self.assertEqual(args[3:], ["pair"])
 
 

@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import penger_recent_calls as rc
+import ecoz_recent_calls as rc
 from test_photos import FakeRequest
 
 
@@ -30,8 +30,8 @@ class TestRecentCalls(unittest.TestCase):
         reply = rc.RecentCalls(relay).fetch()
         self.assertEqual(reply["calls"][0]["type"], "outgoing")
         relay.ask.assert_called_once_with({"op": "calls"}, timeout=20)
-        relay.ask.return_value = {"ok": False, "error": "Calls are switched off in the Penger app on the phone."}
-        self.assertEqual(rc.RecentCalls(relay).fetch()["error"], "Calls are switched off in the Penger app on the phone.")
+        relay.ask.return_value = {"ok": False, "error": "Calls are switched off in the ecoz app on the phone."}
+        self.assertEqual(rc.RecentCalls(relay).fetch()["error"], "Calls are switched off in the ecoz app on the phone.")
 
     def test_endpoint_is_local_only(self):
         routes = {}
@@ -59,7 +59,7 @@ class TestRecentCallsGroup(unittest.TestCase):
             Adw.init()
         except (ImportError, ValueError) as e:
             self.skipTest(f"no GTK: {e}")
-        from penger_ui import recent_calls
+        from ecoz_ui import recent_calls
         window = MagicMock()
         group = recent_calls.RecentCallsGroup(window)
         with patch.object(recent_calls.client, "run_async") as run:

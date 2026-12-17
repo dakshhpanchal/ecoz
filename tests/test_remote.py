@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_remote
+import ecoz_remote
 
 
 class Clock:
@@ -31,7 +31,7 @@ class TestLaptopPlayers(unittest.TestCase):
             self.art_calls.append(url)
             return "QUJD"
 
-        self.players = penger_remote.LaptopPlayers(self.conf, self.sent.append, art=art, clock=self.clock)
+        self.players = ecoz_remote.LaptopPlayers(self.conf, self.sent.append, art=art, clock=self.clock)
         self.players.added(":1.5", "org.mpris.MediaPlayer2.spotify")
 
     def last(self):
@@ -109,7 +109,7 @@ class TestLaptopPlayers(unittest.TestCase):
 
     def test_nothing_built_without_a_phone(self):
         online = [False]
-        players = penger_remote.LaptopPlayers(self.conf, self.sent.append, art=lambda u: self.art_calls.append(u),
+        players = ecoz_remote.LaptopPlayers(self.conf, self.sent.append, art=lambda u: self.art_calls.append(u),
                                               clock=self.clock, connected=lambda: online[0])
         players.added(":1.5", "org.mpris.MediaPlayer2.spotify")
         players.properties(":1.5", {"PlaybackStatus": "Playing", "Metadata": {"xesam:title": "Song",
@@ -129,12 +129,12 @@ class TestLaptopPlayers(unittest.TestCase):
             self.skipTest("no GdkPixbuf")
         cover = self.conf / "cover.png"
         GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 400, 400).savev(str(cover), "png", [], [])
-        data = base64.b64decode(penger_remote.thumbnail(cover.as_uri()))
+        data = base64.b64decode(ecoz_remote.thumbnail(cover.as_uri()))
         self.assertEqual(data[:2], b"\xff\xd8")  # a JPEG
 
     def test_local_art_only(self):
-        self.assertIsNone(penger_remote.thumbnail("https://example.com/cover.jpg"))
-        self.assertIsNone(penger_remote.thumbnail("file:///nonexistent/cover.jpg"))
+        self.assertIsNone(ecoz_remote.thumbnail("https://example.com/cover.jpg"))
+        self.assertIsNone(ecoz_remote.thumbnail("file:///nonexistent/cover.jpg"))
 
 
 class TestPhonePlayer(unittest.TestCase):
@@ -144,7 +144,7 @@ class TestPhonePlayer(unittest.TestCase):
         self.conf = Path(self._tmp.name)
         self.sent = []
         self.clock = Clock()
-        self.player = penger_remote.PhonePlayer(self.conf, self.sent.append, lambda b64: "/cache/x.jpg",
+        self.player = ecoz_remote.PhonePlayer(self.conf, self.sent.append, lambda b64: "/cache/x.jpg",
                                                 clock=self.clock)
 
     def test_report_is_checked(self):
@@ -183,8 +183,8 @@ class TestPhonePlayer(unittest.TestCase):
             def unpack(self):
                 return self.v
 
-        self.player._method_call(None, None, None, penger_remote.PLAYER_IFACE, "PlayPause", None, Invocation())
-        self.player._method_call(None, None, None, penger_remote.PLAYER_IFACE, "Seek", Params((5_000_000,)),
+        self.player._method_call(None, None, None, ecoz_remote.PLAYER_IFACE, "PlayPause", None, Invocation())
+        self.player._method_call(None, None, None, ecoz_remote.PLAYER_IFACE, "Seek", Params((5_000_000,)),
                                  Invocation())
         cmds = [json.loads(e["value"]) for e in self.sent]
         self.assertEqual(cmds, [{"action": "play_pause"}, {"action": "seek", "position": 15.0}])

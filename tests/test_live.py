@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_live
+import ecoz_live
 
 
 class Clock:
@@ -42,7 +42,7 @@ class TestLiveItems(unittest.TestCase):
                 return Reply(args[1] or self.next_id)
             return None
 
-        self.live = penger_live.LiveItems(self.conf, call, hidden=lambda: self.hidden, clock=self.clock)
+        self.live = ecoz_live.LiveItems(self.conf, call, hidden=lambda: self.hidden, clock=self.clock)
 
     def item(self, value=10, **extra):
         return {"key": "0|com.ubercab|1", "package": "com.ubercab", "app": "Uber", "title": "Driver arriving",
@@ -90,18 +90,18 @@ class TestLiveItems(unittest.TestCase):
         self.assertEqual(self.calls[-1][0], "CloseNotification")
 
     def test_deny_and_allow_lists(self):
-        penger_live.write_list(self.conf / penger_live.DENY_FILE, ["com.ubercab"])
+        ecoz_live.write_list(self.conf / ecoz_live.DENY_FILE, ["com.ubercab"])
         self.assertEqual(self.live.report(self.item()), {"blocked": True})
         self.assertEqual(self.notifies(), [])
-        penger_live.write_list(self.conf / penger_live.DENY_FILE, [])
-        penger_live.write_list(self.conf / penger_live.ALLOW_FILE, ["com.doordash"])
+        ecoz_live.write_list(self.conf / ecoz_live.DENY_FILE, [])
+        ecoz_live.write_list(self.conf / ecoz_live.ALLOW_FILE, ["com.doordash"])
         self.assertEqual(self.live.report(self.item()), {"blocked": True})
-        penger_live.write_list(self.conf / penger_live.ALLOW_FILE, ["com.ubercab"])
+        ecoz_live.write_list(self.conf / ecoz_live.ALLOW_FILE, ["com.ubercab"])
         self.assertEqual(self.live.report(self.item()), {})
-        self.assertIn("com.ubercab Uber", penger_live.read_list(self.conf / penger_live.SEEN_FILE))
+        self.assertIn("com.ubercab Uber", ecoz_live.read_list(self.conf / ecoz_live.SEEN_FILE))
 
     def test_switched_off(self):
-        (self.conf / penger_live.OFF_FLAG).touch()
+        (self.conf / ecoz_live.OFF_FLAG).touch()
         self.assertEqual(self.live.report(self.item()), {"blocked": True})
 
     def test_closing_it_here_mutes_it(self):
@@ -125,20 +125,20 @@ class TestLiveItems(unittest.TestCase):
                 self.live.report(bad)
 
     def test_chronometer_line(self):
-        item = penger_live.clean({"key": "k", "package": "p", "chrono": {"when": 1_700_000_000_000, "countdown": True}})
-        self.assertTrue(penger_live.describe(item).startswith("Ends at "))
+        item = ecoz_live.clean({"key": "k", "package": "p", "chrono": {"when": 1_700_000_000_000, "countdown": True}})
+        self.assertTrue(ecoz_live.describe(item).startswith("Ends at "))
 
     def test_lines_for_sidebar(self):
         self.live.report(self.item(25))
-        lines = penger_live.lines({"live": self.live.snapshot()})
+        lines = ecoz_live.lines({"live": self.live.snapshot()})
         self.assertEqual(lines, ["Uber: Driver arriving · Toyota Prius · 25%"])
 
     def test_cli_lists(self):
         out = []
-        penger_live.command(self.conf)(["deny", "com.a", "com.b"], out.append)
-        self.assertEqual(penger_live.read_list(self.conf / penger_live.DENY_FILE), ["com.a", "com.b"])
-        penger_live.command(self.conf)(["clear"], out.append)
-        self.assertFalse((self.conf / penger_live.DENY_FILE).exists())
+        ecoz_live.command(self.conf)(["deny", "com.a", "com.b"], out.append)
+        self.assertEqual(ecoz_live.read_list(self.conf / ecoz_live.DENY_FILE), ["com.a", "com.b"])
+        ecoz_live.command(self.conf)(["clear"], out.append)
+        self.assertFalse((self.conf / ecoz_live.DENY_FILE).exists())
 
 
 if __name__ == "__main__":

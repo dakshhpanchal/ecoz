@@ -7,7 +7,7 @@ from unittest.mock import patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_lock
+import ecoz_lock
 
 
 class TestWalkAwaySuspend(unittest.TestCase):
@@ -17,7 +17,7 @@ class TestWalkAwaySuspend(unittest.TestCase):
         self.minutes = 15
         self.busy = False
         self.suspended = []
-        self.s = penger_lock.WalkAwaySuspend(
+        self.s = ecoz_lock.WalkAwaySuspend(
             lambda: self.snap, lambda: self.locked, lambda: self.suspended.append(1),
             lambda: self.minutes, busy=lambda: self.busy)
 
@@ -62,21 +62,21 @@ class TestSuspendSetting(unittest.TestCase):
     def test_minutes_from_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
             flag = Path(tmp) / "suspend-on"
-            self.assertIsNone(penger_lock.suspend_minutes(flag))
+            self.assertIsNone(ecoz_lock.suspend_minutes(flag))
             flag.write_text("")
-            self.assertEqual(penger_lock.suspend_minutes(flag), penger_lock.SUSPEND_AFTER_MINUTES)
+            self.assertEqual(ecoz_lock.suspend_minutes(flag), ecoz_lock.SUSPEND_AFTER_MINUTES)
             flag.write_text("30")
-            self.assertEqual(penger_lock.suspend_minutes(flag), 30)
+            self.assertEqual(ecoz_lock.suspend_minutes(flag), 30)
             flag.write_text("99999")
-            self.assertEqual(penger_lock.suspend_minutes(flag), 240)
+            self.assertEqual(ecoz_lock.suspend_minutes(flag), 240)
 
     def test_command(self):
-        import penger_commands
-        with tempfile.TemporaryDirectory() as tmp, patch.object(penger_commands, "CONF", Path(tmp)):
+        import ecoz_commands
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ecoz_commands, "CONF", Path(tmp)):
             said = []
-            penger_commands.COMMANDS["suspend"](["20"], lambda m, failed=False: said.append(m))
+            ecoz_commands.COMMANDS["suspend"](["20"], lambda m, failed=False: said.append(m))
             self.assertEqual((Path(tmp) / "suspend-on").read_text(), "20")
-            penger_commands.COMMANDS["suspend"](["off"], lambda m, failed=False: said.append(m))
+            ecoz_commands.COMMANDS["suspend"](["off"], lambda m, failed=False: said.append(m))
             self.assertFalse((Path(tmp) / "suspend-on").exists())
             self.assertIn("off", said[-1])
 

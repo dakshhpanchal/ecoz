@@ -8,7 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_datasaver as ds
+import ecoz_datasaver as ds
 
 HOTSPOT = "f76cdcc1-f5bd-4cf9-bdce-38bf47d19616"
 PHONE = {"uuid": HOTSPOT, "id": "Pixel", "type": "802-11-wireless", "devices": ["/dev/1"], "gateway": "10.0.0.1"}

@@ -1,7 +1,7 @@
 # Live activities
 
 Some phone notifications keep changing while they're on screen: a food delivery on its way, a ride
-arriving, a running timer, turn-by-turn directions, a download. Penger shows these on the laptop as
+arriving, a running timer, turn-by-turn directions, a download. ecoz shows these on the laptop as
 **live activities**: one desktop notification per item that updates in place instead of piling up,
 plus a line in the app's sidebar and in the tray menu. When the notification ends or you dismiss it
 on the phone, it goes away on the laptop too.
@@ -11,10 +11,10 @@ on the phone, it goes away on the laptop too.
 It's off by default, because it sends notification content to the laptop.
 
 1. In the phone app, switch on **Live activities on the laptop**.
-2. If you haven't already for mirroring, allow Penger's **notification access** when Android asks.
+2. If you haven't already for mirroring, allow ecoz's **notification access** when Android asks.
 
 On the laptop it's on as soon as the phone sends something. Switch it off in **Settings → Live
-activities** or with `penger live off`.
+activities** or with `ecoz live off`.
 
 ## What counts
 
@@ -39,10 +39,10 @@ The **Seen lately** row lists the apps that sent live activities recently, with 
 so you know what to type. From a terminal:
 
 ```sh
-penger live                          # on or off, the lists, and the apps seen lately
-penger live deny com.example.app     # keep an app out
-penger live allow com.ubercab        # only show this app (and any others you allow)
-penger live clear                    # empty both lists
+ecoz live                          # on or off, the lists, and the apps seen lately
+ecoz live deny com.example.app     # keep an app out
+ecoz live allow com.ubercab        # only show this app (and any others you allow)
+ecoz live clear                    # empty both lists
 ```
 
 The phone learns that an app is kept out from the laptop's answer and stops sending it for a while.

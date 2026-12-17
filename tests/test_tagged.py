@@ -6,9 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_moments
-import penger_notes
-import penger_tagged as tg
+import ecoz_moments
+import ecoz_notes
+import ecoz_tagged as tg
 
 
 class FakeReply:
@@ -26,7 +26,7 @@ class FakeEvents:
 
 class TestTagged(unittest.TestCase):
     def setUp(self):
-        self.store = penger_notes.NoteStore(tempfile.mkdtemp())
+        self.store = ecoz_notes.NoteStore(tempfile.mkdtemp())
         self.nid = self.store.save(None, "Inbox", "todo",
                                    "- [ ] reply to the landlord @desk\n- [x] old @desk\n- [ ] take the charger @out\n"
                                    "- [ ] email@desk.com\n")
@@ -45,7 +45,7 @@ class TestTagged(unittest.TestCase):
 
     def test_arrival_then_keypress_shows_once(self):
         conf = Path(tempfile.mkdtemp())
-        moments = penger_moments.Moments(log=lambda *_: None)
+        moments = ecoz_moments.Moments(log=lambda *_: None)
         events, sent, shown = FakeEvents(), [], []
         idle = [60.0]
         now = [0.0]
@@ -76,7 +76,7 @@ class TestTagged(unittest.TestCase):
     def test_off(self):
         conf = Path(tempfile.mkdtemp())
         (conf / tg.FLAG_OFF).touch()
-        moments = penger_moments.Moments(log=lambda *_: None)
+        moments = ecoz_moments.Moments(log=lambda *_: None)
         desk = tg.DeskTodos(conf, moments, FakeEvents(), None, lambda *a, **k: None, None, lambda: 0.0,
                             store=self.store, run=lambda fn: self.fail("shown"))
         desk.event("phone-arrive", {})

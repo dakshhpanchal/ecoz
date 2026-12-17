@@ -1,0 +1,6 @@
+[Unit]
+Description=ecoz: the phone is near
+Documentation=https://github.com/dakshhpanchal/ecoz/blob/main/docs/hooks.md
+# ecoz starts this target when the phone arrives and stops it when the phone leaves.
+# A unit with WantedBy=ecoz-phone-near.target (under [Install]) and PartOf=ecoz-phone-near.target
+# (under [Unit]) runs only while the phone is around. See docs/hooks.md.

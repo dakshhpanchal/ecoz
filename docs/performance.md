@@ -1,6 +1,6 @@
-# Performance: what Penger costs, and how to keep it cheap
+# Performance: what ecoz costs, and how to keep it cheap
 
-Penger runs all day on two devices, so its first job is to cost almost nothing while nothing is
+ecoz runs all day on two devices, so its first job is to cost almost nothing while nothing is
 happening. This page has the numbers measured on a real laptop, what costs what, and the rules
 new features follow.
 
@@ -8,13 +8,13 @@ new features follow.
 
 ### How it was measured
 
-The service ran from a copy of the code on a spare port (`PENGER_PORT`), with its own empty
+The service ran from a copy of the code on a spare port (`ECOZ_PORT`), with its own empty
 settings folder (`XDG_CONFIG_HOME`), so it did not touch the running service or its settings.
 Each figure is from a 120-second window after 20 seconds of start-up, with no phone connected and
 music playing in a desktop player:
 
 * **RSS / PSS / private** from `/proc/<pid>/smaps_rollup`. PSS splits shared libraries between the
-  processes that use them, so it is the fairer "what does Penger add" number.
+  processes that use them, so it is the fairer "what does ecoz add" number.
 * **CPU** from `utime + stime` in `/proc/<pid>/stat`.
 * **Wakeups** are voluntary and involuntary context switches summed over all threads, per second.
   Every wakeup takes the CPU out of its deep idle states, so this matters more for battery than
@@ -68,8 +68,8 @@ window is hidden.
   thumbnail included, on every player change even with no phone connected. Decoding the cover
   loaded GdkPixbuf and glycin's loader threads into the service for good: about 5 MiB of RSS and
   3 threads. Now nothing is built without a phone, and the thumbnail is made by
-  `penger_imaging.py thumb` in a short-lived child process.
-* **The tray polled.** It now holds `/v1/status/follow` open (the feed `penger status --follow`
+  `ecoz_imaging.py thumb` in a short-lived child process.
+* **The tray polled.** It now holds `/v1/status/follow` open (the feed `ecoz status --follow`
   uses) and fetches the status only when that feed moves, and when its menu opens.
 * **The event reaper woke every second** to look for unacknowledged events. It now sleeps until
   an event is waiting for its ack.
@@ -120,7 +120,7 @@ feature is on, and the media and live-activity reports are dropped while disconn
    once-a-second work in the presence loop. A thread that only waits for work blocks on an
    `Event` or a queue, never `sleep()`s in a loop.
 4. **Heavy libraries in a child process.** Image decoding (GdkPixbuf, OpenCV) runs in
-   `penger_imaging.py`, so the service never keeps the library or a decoded image in memory.
+   `ecoz_imaging.py`, so the service never keeps the library or a decoded image in memory.
    Import anything else heavy inside the function that needs it.
 5. **Nothing for a phone that isn't there.** Check `HUB.connected()` before building an event the
    phone has to be connected to get; on the phone, check the connection before encoding and

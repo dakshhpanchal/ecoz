@@ -6,7 +6,7 @@ from unittest.mock import patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_daemon as d
+import ecoz_daemon as d
 
 
 class TestNotificationList(unittest.TestCase):

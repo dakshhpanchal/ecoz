@@ -1,7 +1,7 @@
 # Lock your secrets when you leave
 
 You may keep the screen lock relaxed at home, but still not want your password manager open while
-you're out of the room. When your phone walks away from the laptop, Penger can lock:
+you're out of the room. When your phone walks away from the laptop, ecoz can lock:
 
 | Item | What happens | Setting |
 |---|---|---|
@@ -14,7 +14,7 @@ You unlock them again as usual when you need them: KeePassXC asks for its passwo
 the key's passphrase, and so on.
 
 Each one is a separate switch, and all are **off by default**, so nothing locks halfway through
-something you're doing without you asking for it. This is a fixed list: Penger only ever makes these
+something you're doing without you asking for it. This is a fixed list: ecoz only ever makes these
 exact calls, never a command from a setting. For anything else, use a `phone-leave`
 [hook](hooks.md).
 
@@ -23,11 +23,11 @@ exact calls, never a command from a setting. For anything else, use a `phone-lea
 In the app's Settings, under **Lock my secrets when I leave**, or:
 
 ```sh
-penger proximity on          # needed: this follows the phone's Bluetooth beacon
-penger secrets keepassxc on
-penger secrets ssh on
-penger secrets                # shows what's on
-penger secrets lock           # lock the switched-on ones now, to try it
+ecoz proximity on          # needed: this follows the phone's Bluetooth beacon
+ecoz secrets keepassxc on
+ecoz secrets ssh on
+ecoz secrets                # shows what's on
+ecoz secrets lock           # lock the switched-on ones now, to try it
 ```
 
 ## When it happens
@@ -42,9 +42,9 @@ It only follows Bluetooth. Losing the Wi-Fi connection to the phone never locks 
 
 ## If SSH keys don't get removed
 
-`ssh-add` has to find your agent, which it does through `SSH_AUTH_SOCK`. The Penger service gets its
-environment from your systemd user session. If `penger secrets lock` in a terminal works but the
-automatic one says "no SSH agent" in `journalctl --user -u penger`, make the variable known to the
+`ssh-add` has to find your agent, which it does through `SSH_AUTH_SOCK`. The ecoz service gets its
+environment from your systemd user session. If `ecoz secrets lock` in a terminal works but the
+automatic one says "no SSH agent" in `journalctl --user -u ecoz`, make the variable known to the
 user session, for example in `~/.config/environment.d/ssh.conf`:
 
 ```

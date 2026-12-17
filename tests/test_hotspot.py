@@ -9,8 +9,8 @@ import sys
 DAEMON = Path(__file__).resolve().parent.parent / "daemon"
 sys.path.insert(0, str(DAEMON))
 
-import penger_hotspot
-import penger_nm
+import ecoz_hotspot
+import ecoz_nm
 
 UUID = "f76cdcc1-f5bd-4cf9-bdce-38bf47d19616"
 
@@ -24,8 +24,8 @@ class TestAdvertiserTimers(unittest.TestCase):
             ctx = GLib.MainContext()
             ctx.push_thread_default()
             loop = GLib.MainLoop(ctx)
-            penger_hotspot._after(ctx, 20, fired.set)
-            penger_hotspot._after(ctx, 500, loop.quit)
+            ecoz_hotspot._after(ctx, 20, fired.set)
+            ecoz_hotspot._after(ctx, 500, loop.quit)
             loop.run()
 
         thread = threading.Thread(target=run)
@@ -35,7 +35,7 @@ class TestAdvertiserTimers(unittest.TestCase):
 
     def test_no_timers_on_the_global_default_context(self):
         # GLib.timeout_add/idle_add attach to the process-wide default context, which the service never runs
-        for name in ("penger_hotspot.py", "penger_network.py", "penger_nm.py"):
+        for name in ("ecoz_hotspot.py", "ecoz_network.py", "ecoz_nm.py"):
             source = (DAEMON / name).read_text()
             self.assertEqual(re.findall(r"GLib\.(?:timeout_add|idle_add)\w*\(", source), [], name)
 
@@ -90,26 +90,26 @@ class TestHotspotRequest(unittest.TestCase):
         def after(ms, fn):
             self.timers.append(Timer(ms, fn))
             return self.timers[-1]
-        return penger_hotspot.HotspotRequest(self.conf, self.nm, self.adv, after, log=lambda _m: None)
+        return ecoz_hotspot.HotspotRequest(self.conf, self.nm, self.adv, after, log=lambda _m: None)
 
     def test_learns_the_network_whose_gateway_is_the_phone(self):
         r = self.request()
         wifi = {"uuid": UUID, "id": "Pixel", "type": "802-11-wireless", "gateway": "10.0.0.1"}
         self.assertFalse(r.learn(wifi, "192.168.1.20"))
-        self.assertIsNone(penger_hotspot.remembered(self.conf))
+        self.assertIsNone(ecoz_hotspot.remembered(self.conf))
         self.assertFalse(r.learn({**wifi, "type": "802-3-ethernet"}, "10.0.0.1"))
         self.assertTrue(r.learn(wifi, "10.0.0.1"))
-        self.assertEqual(penger_hotspot.remembered(self.conf), UUID)
+        self.assertEqual(ecoz_hotspot.remembered(self.conf), UUID)
 
     def test_a_choice_is_not_overwritten_by_learning(self):
-        penger_hotspot.remember(self.conf, UUID)
+        ecoz_hotspot.remember(self.conf, UUID)
         other = {"uuid": "00000000-0000-0000-0000-000000000000", "id": "x", "type": "802-11-wireless",
                  "gateway": "10.0.0.1"}
         self.assertFalse(self.request().learn(other, "10.0.0.1"))
-        self.assertEqual(penger_hotspot.remembered(self.conf), UUID)
+        self.assertEqual(ecoz_hotspot.remembered(self.conf), UUID)
 
     def test_joins_when_the_hotspot_appears(self):
-        penger_hotspot.remember(self.conf, UUID)
+        ecoz_hotspot.remember(self.conf, UUID)
         r = self.request()
         r.update(call=True, join=True)
         self.assertTrue(self.adv.wanted)
@@ -123,13 +123,13 @@ class TestHotspotRequest(unittest.TestCase):
         self.assertEqual(len(self.nm.activated), 1)
 
     def test_joins_a_hotspot_already_in_the_scan_list(self):
-        penger_hotspot.remember(self.conf, UUID)
+        ecoz_hotspot.remember(self.conf, UUID)
         self.nm.visible = {"Pixel"}
         self.request().update(call=True, join=True)
         self.assertEqual(self.nm.activated, [(UUID, "/dev/wifi")])
 
     def test_a_test_broadcasts_but_never_switches_networks(self):
-        penger_hotspot.remember(self.conf, UUID)
+        ecoz_hotspot.remember(self.conf, UUID)
         self.nm.visible = {"Pixel"}
         r = self.request()
         r.update(call=True, join=False)
@@ -138,11 +138,11 @@ class TestHotspotRequest(unittest.TestCase):
         self.assertEqual(self.timers, [])
 
     def test_scanning_slows_then_stops_once_online(self):
-        penger_hotspot.remember(self.conf, UUID)
+        ecoz_hotspot.remember(self.conf, UUID)
         r = self.request()
         r.update(call=True, join=True)
         timer = self.timers[-1]
-        self.assertEqual(timer.ms, penger_hotspot.SCAN_FAST * 1000)
+        self.assertEqual(timer.ms, ecoz_hotspot.SCAN_FAST * 1000)
         r.update(call=False, join=False)
         self.assertTrue(timer.destroyed)
         self.assertFalse(self.adv.wanted)
@@ -155,11 +155,11 @@ class TestHotspotRequest(unittest.TestCase):
         self.assertEqual(self.nm.activated, [])
 
     def test_offline_states(self):
-        self.assertTrue(penger_nm.offline(20, 0))
-        self.assertTrue(penger_nm.offline(50, 4))
-        self.assertTrue(penger_nm.offline(70, 3))
-        self.assertFalse(penger_nm.offline(70, 4))
-        self.assertFalse(penger_nm.offline(70, 0))   # no internet check configured: trust the link
+        self.assertTrue(ecoz_nm.offline(20, 0))
+        self.assertTrue(ecoz_nm.offline(50, 4))
+        self.assertTrue(ecoz_nm.offline(70, 3))
+        self.assertFalse(ecoz_nm.offline(70, 4))
+        self.assertFalse(ecoz_nm.offline(70, 0))   # no internet check configured: trust the link
 
 
 if __name__ == "__main__":

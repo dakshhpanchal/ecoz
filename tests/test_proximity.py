@@ -12,9 +12,9 @@ from unittest.mock import patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_lock
-import penger_presence as presence
-import penger_unlock
+import ecoz_lock
+import ecoz_presence as presence
+import ecoz_unlock
 
 TOKEN = "test-token-for-the-beacon"
 
@@ -75,7 +75,7 @@ class TestNoFalseLock(unittest.TestCase):
     def test_phone_on_the_desk_with_27s_gaps_never_locks(self):
         locked = []
         reports = {"rssi": -66, "seen_seconds_ago": 0.0}
-        guard = penger_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
+        guard = ecoz_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
                                      idle_seconds=lambda: 120.0, lock=lambda: locked.append(True))
         t = 0.0
         for _ in range(10):
@@ -91,7 +91,7 @@ class TestNoFalseLock(unittest.TestCase):
     def test_walking_away_still_locks(self):
         locked = []
         reports = {"rssi": -66, "seen_seconds_ago": 0.0}
-        guard = penger_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
+        guard = ecoz_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
                                      idle_seconds=lambda: 120.0, lock=lambda: locked.append(True))
         for t in range(10):
             guard.tick(float(t))
@@ -105,7 +105,7 @@ class TestNoFalseLock(unittest.TestCase):
         One strong reading in the last 45 s means it is still here."""
         locked = []
         reports = {"rssi": -66, "peak_rssi": -66, "seen_seconds_ago": 0.0}
-        guard = penger_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
+        guard = ecoz_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
                                      idle_seconds=lambda: 120.0, lock=lambda: locked.append(True))
         for t in range(10):
             guard.tick(float(t))
@@ -119,7 +119,7 @@ class TestNoFalseLock(unittest.TestCase):
         """Seen: no reports at all for over a minute with the phone in hand beside the laptop."""
         locked = []
         reports = {"rssi": -66, "peak_rssi": -66, "seen_seconds_ago": 0.0}
-        guard = penger_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
+        guard = ecoz_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
                                      idle_seconds=lambda: 120.0, lock=lambda: locked.append(True))
         for t in range(10):
             guard.tick(float(t))
@@ -135,7 +135,7 @@ class TestNoFalseLock(unittest.TestCase):
     def test_reading_the_screen_is_still_working(self):
         locked = []
         reports = {"rssi": -66, "seen_seconds_ago": 0.0}
-        guard = penger_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
+        guard = ecoz_lock.AutoLock(presence=lambda: dict(reports), is_locked=lambda: False,
                                      idle_seconds=lambda: 15.0, lock=lambda: locked.append(True))
         for t in range(10):
             guard.tick(float(t))
@@ -154,7 +154,7 @@ class UnlockCase(unittest.TestCase):
         (Path(tmp.name) / "unlock-on").touch()
         self.state = {"locked": False, "idle": 100.0}
         self.sent = []
-        return penger_unlock.Unlocker(
+        return ecoz_unlock.Unlocker(
             tmp.name, "fp", presence=lambda: {"rssi": rssi, "seen_seconds_ago": seen},
             is_locked=lambda: self.state["locked"], idle_seconds=lambda: self.state["idle"],
             do_unlock=lambda: None, send_challenge=self.sent.append)

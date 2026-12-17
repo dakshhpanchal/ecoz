@@ -1,6 +1,0 @@
-[Unit]
-Description=Penger: the phone is near
-Documentation=https://github.com/vedantsinggh/penger/blob/main/docs/hooks.md
-# Penger starts this target when the phone arrives and stops it when the phone leaves.
-# A unit with WantedBy=penger-phone-near.target (under [Install]) and PartOf=penger-phone-near.target
-# (under [Unit]) runs only while the phone is around. See docs/hooks.md.

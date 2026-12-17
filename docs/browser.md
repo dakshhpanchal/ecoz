@@ -1,7 +1,7 @@
 # The browser extension
 
 One small extension for Firefox and the Chromium family (Chrome, Chromium, Brave, Edge, Vivaldi)
-puts Penger in the browser:
+puts ecoz in the browser:
 
 - **Send tab to phone**: the page you're on opens on the phone with one tap on its notification.
 - **Send all tabs**: every web page in the window arrives as one notification; **Open all** opens
@@ -12,19 +12,19 @@ puts Penger in the browser:
   last 20, kept in memory until the service restarts), so a page you were reading on the phone is
   one click away.
 
-## How it talks to Penger
+## How it talks to ecoz
 
 The extension has no network permission at all. It talks to a small helper,
-`integrations/browser/penger-browser-host`, through the browser's native messaging. The browser
+`integrations/browser/ecoz-browser-host`, through the browser's native messaging. The browser
 starts the helper only when the extension sends something and stops it right after, so nothing
-runs in the background. The helper passes each request to the Penger service on this laptop
+runs in the background. The helper passes each request to the ecoz service on this laptop
 (`https://127.0.0.1`, with the service's own token and certificate), and the service sends it to
 the phone over the connection it already has. Only four requests get through: send a tab, send
 tabs, send text, and list the phone's recent links.
 
 ## Install
 
-1. Run `./install.sh` (again, if you installed Penger before this). It registers the helper with
+1. Run `./install.sh` (again, if you installed ecoz before this). It registers the helper with
    each browser it finds: it prints a `browsers:` line naming them. Install the browser first if it
    isn't listed, then run the installer again.
 2. Load the extension from `integrations/browser/extension` in this checkout:
@@ -40,7 +40,7 @@ good.
 `integrations/browser/extension` folder. It stays installed across restarts. Its ID is always
 `biikekcckkfckhbcbdegjlplgfdhjbfn`, which is the one the helper allows.
 
-Pin the Penger button to the toolbar for one-click sending.
+Pin the ecoz button to the toolbar for one-click sending.
 
 ## Continue on phone when you walk away
 
@@ -52,10 +52,10 @@ replaces the old.
 It's off by default. Switch it on in the app's Settings under **Browser**, or with:
 
 ```sh
-penger handoff on
+ecoz handoff on
 ```
 
-It needs **Listen for my phone's Bluetooth beacon** (`penger proximity on`): "walking away" is the
+It needs **Listen for my phone's Bluetooth beacon** (`ecoz proximity on`): "walking away" is the
 same judgement auto-lock uses, so a phone lying still beside the laptop never counts. It only
 offers something if you used the laptop in the five minutes before you left.
 
@@ -68,10 +68,10 @@ offers something if you used the laptop in the five minutes before you left.
 3. Otherwise something paused with a web address.
 
 **What it costs.** With the setting on, the extension keeps one copy of its helper open while the
-browser runs, waiting on a private socket in `$XDG_RUNTIME_DIR/penger` that only you can open. It
-does nothing until Penger asks, which happens only when you walk away; the browser never reports
+browser runs, waiting on a private socket in `$XDG_RUNTIME_DIR/ecoz` that only you can open. It
+does nothing until ecoz asks, which happens only when you walk away; the browser never reports
 your tabs by itself. With the setting off, the helper isn't kept. After switching the setting on,
-restart the browser (or click the Penger button once) so the extension picks it up.
+restart the browser (or click the ecoz button once) so the extension picks it up.
 
 Only `http` and `https` addresses are sent, never local files. The service's log notes that
 something was offered, never the address.

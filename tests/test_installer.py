@@ -32,22 +32,22 @@ class TestInstaller(unittest.TestCase):
             self._install(tmp_home)
 
             # Verify binary symlinks
-            bin_penger = tmp_home / ".local" / "bin" / "penger"
-            self.assertTrue(bin_penger.is_symlink())
-            self.assertEqual(bin_penger.resolve(), (self.repo / "bin" / "penger").resolve())
+            bin_ecoz = tmp_home / ".local" / "bin" / "ecoz"
+            self.assertTrue(bin_ecoz.is_symlink())
+            self.assertEqual(bin_ecoz.resolve(), (self.repo / "bin" / "ecoz").resolve())
 
             units = tmp_home / ".config" / "systemd" / "user"
-            penger_service = units / "penger.service"
-            self.assertTrue(penger_service.exists())
-            self.assertIn(str(self.repo), penger_service.read_text())
+            ecoz_service = units / "ecoz.service"
+            self.assertTrue(ecoz_service.exists())
+            self.assertIn(str(self.repo), ecoz_service.read_text())
 
             applications = tmp_home / ".local" / "share" / "applications"
-            self.assertTrue((applications / "penger.desktop").exists())
+            self.assertTrue((applications / "ecoz.desktop").exists())
 
             # Second run (Idempotency check)
             self._install(tmp_home)
-            self.assertTrue(bin_penger.is_symlink())
-            self.assertTrue(penger_service.exists())
+            self.assertTrue(bin_ecoz.is_symlink())
+            self.assertTrue(ecoz_service.exists())
 
     @unittest.skipUnless(shutil.which("dolphin") or shutil.which("kioclient"), "only installed where Dolphin is")
     def test_dolphin_menu_is_single_and_executable(self):
@@ -56,27 +56,27 @@ class TestInstaller(unittest.TestCase):
             tmp_home = Path(tmp_dir)
             self._install(tmp_home)
             menus = tmp_home / ".local" / "share" / "kio" / "servicemenus"
-            self.assertEqual(sorted(p.name for p in menus.iterdir()), ["penger-send-to-phone.desktop"])
-            self.assertTrue(os.access(menus / "penger-send-to-phone.desktop", os.X_OK))
+            self.assertEqual(sorted(p.name for p in menus.iterdir()), ["ecoz-send-to-phone.desktop"])
+            self.assertTrue(os.access(menus / "ecoz-send-to-phone.desktop", os.X_OK))
             # Dolphin runs it with the desktop session's PATH, which often lacks ~/.local/bin
-            exec_line = next(l for l in (menus / "penger-send-to-phone.desktop").read_text().splitlines()
+            exec_line = next(l for l in (menus / "ecoz-send-to-phone.desktop").read_text().splitlines()
                              if l.startswith("Exec="))
-            self.assertEqual(exec_line, f"Exec={tmp_home}/.local/bin/penger send-file %F")
+            self.assertEqual(exec_line, f"Exec={tmp_home}/.local/bin/ecoz send-file %F")
 
     @unittest.skipUnless(shutil.which("systemctl"), "needs systemctl")
     def test_installed_unit_can_be_enabled(self):
-        # Offline enable in a scratch root: the same check `systemctl --user enable penger` makes
+        # Offline enable in a scratch root: the same check `systemctl --user enable ecoz` makes
         with tempfile.TemporaryDirectory() as tmp_dir:
             tmp_home = Path(tmp_dir) / "home"
             self._install(tmp_home)
             root = Path(tmp_dir) / "root"
             unit_dir = root / "etc" / "systemd" / "user"
             unit_dir.mkdir(parents=True)
-            shutil.copy(tmp_home / ".config" / "systemd" / "user" / "penger.service", unit_dir)
-            res = subprocess.run(["systemctl", f"--root={root}", "--global", "enable", "penger.service"],
+            shutil.copy(tmp_home / ".config" / "systemd" / "user" / "ecoz.service", unit_dir)
+            res = subprocess.run(["systemctl", f"--root={root}", "--global", "enable", "ecoz.service"],
                                  capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, res.stderr)
-            self.assertTrue((unit_dir / "graphical-session.target.wants" / "penger.service").is_symlink())
+            self.assertTrue((unit_dir / "graphical-session.target.wants" / "ecoz.service").is_symlink())
 
 
 if __name__ == "__main__":

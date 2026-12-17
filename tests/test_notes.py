@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_notes as notes
+import ecoz_notes as notes
 
 
 def phone(id_, title, body, kind="note", changed=False, deleted=False):

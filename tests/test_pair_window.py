@@ -11,8 +11,8 @@ sys.path.insert(0, str(DAEMON / "vendor"))
 
 class TestPairWindowQr(unittest.TestCase):
     def test_qr_is_a_png_that_decodes_back_to_the_code(self):
-        from penger_ui import pairing
-        code = "penger://192.168.1.5:8765/token/" + "a" * 64 + "?name=laptop"
+        from ecoz_ui import pairing
+        code = "ecoz://192.168.1.5:8765/token/" + "a" * 64 + "?name=laptop"
         png = pairing.qr_png(code)
         self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
         from gi.repository import GLib, GdkPixbuf
@@ -24,7 +24,7 @@ class TestPairWindowQr(unittest.TestCase):
 
     def test_window_does_not_draw_through_cairo(self):
         # a Gtk.DrawingArea draw func needs python3-gi-cairo; without it the QR area stays empty
-        for path in (DAEMON / "penger_ui").glob("*.py"):
+        for path in (DAEMON / "ecoz_ui").glob("*.py"):
             self.assertNotIn("set_draw_func", path.read_text(), path.name)
 
 

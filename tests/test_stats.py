@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_stats as ps
+import ecoz_stats as ps
 
 NOON = time.mktime((2026, 3, 10, 12, 0, 0, 0, 0, -1))
 DAY = 86400

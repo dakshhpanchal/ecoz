@@ -328,7 +328,7 @@ class KdeDesktop(DesktopEnvironment):
 
     # ---- Do Not Disturb ----
     # Two things count: an Inhibit() held on the notification server (its Inhibited property, which
-    # is how Penger switches it), and the panel's own "Do not disturb", which is a timer in plasmanotifyrc.
+    # is how ecoz switches it), and the panel's own "Do not disturb", which is a timer in plasmanotifyrc.
 
     _dnd_cookie = None
 
@@ -361,7 +361,7 @@ class KdeDesktop(DesktopEnvironment):
                 self._dnd_bus = Gio.bus_get_sync(Gio.BusType.SESSION)
                 self._dnd_cookie = _session_bus_call(
                     NOTIFICATIONS, NOTIFICATIONS_PATH, NOTIFICATIONS, "Inhibit",
-                    args=("(ssa{sv})", ("penger", "Your phone is in Do Not Disturb", {})), reply="(u)").unpack()[0]
+                    args=("(ssa{sv})", ("ecoz", "Your phone is in Do Not Disturb", {})), reply="(u)").unpack()[0]
             elif not on and self._dnd_cookie is not None:
                 cookie, self._dnd_cookie = self._dnd_cookie, None
                 _session_bus_call(NOTIFICATIONS, NOTIFICATIONS_PATH, NOTIFICATIONS, "UnInhibit", args=("(u)", (cookie,)))
@@ -421,7 +421,7 @@ class KdeDesktop(DesktopEnvironment):
         installed = []
         kio_dir = data_dir / "kio" / "servicemenus"
         kio_dir.mkdir(parents=True, exist_ok=True)
-        desktop_file = kio_dir / "penger-send-to-phone.desktop"
+        desktop_file = kio_dir / "ecoz-send-to-phone.desktop"
 
         content = (
             "[Desktop Entry]\n"
@@ -433,7 +433,7 @@ class KdeDesktop(DesktopEnvironment):
             "[Desktop Action sendToPhone]\n"
             "Name=Send to Phone\n"
             "Icon=phone-symbolic\n"
-            "Exec=penger send-file %F\n"
+            "Exec=ecoz send-file %F\n"
         )
         desktop_file.write_text(content)
         installed.append(str(desktop_file))
@@ -442,7 +442,7 @@ class KdeDesktop(DesktopEnvironment):
         legacy_dir = data_dir / "kservices5" / "ServiceMenus"
         if legacy_dir.parent.exists():
             legacy_dir.mkdir(parents=True, exist_ok=True)
-            legacy_file = legacy_dir / "penger-send-to-phone.desktop"
+            legacy_file = legacy_dir / "ecoz-send-to-phone.desktop"
             legacy_file.write_text(content)
             installed.append(str(legacy_file))
 
@@ -451,8 +451,8 @@ class KdeDesktop(DesktopEnvironment):
     def uninstall_file_manager_integration(self, data_dir: Path) -> List[str]:
         removed = []
         for p in [
-            data_dir / "kio" / "servicemenus" / "penger-send-to-phone.desktop",
-            data_dir / "kservices5" / "ServiceMenus" / "penger-send-to-phone.desktop",
+            data_dir / "kio" / "servicemenus" / "ecoz-send-to-phone.desktop",
+            data_dir / "kservices5" / "ServiceMenus" / "ecoz-send-to-phone.desktop",
         ]:
             if p.exists() or p.is_symlink():
                 p.unlink(missing_ok=True)

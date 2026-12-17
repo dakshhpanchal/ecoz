@@ -8,8 +8,8 @@ from unittest import mock
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_moments
-import penger_welcome as wb
+import ecoz_moments
+import ecoz_welcome as wb
 
 SMS = "com.google.android.apps.messaging"
 
@@ -53,7 +53,7 @@ class TestMissed(unittest.TestCase):
 class TestWelcomeBack(unittest.TestCase):
     def setUp(self):
         self.conf = Path(tempfile.mkdtemp())
-        self.moments = penger_moments.Moments(log=lambda *_: None)
+        self.moments = ecoz_moments.Moments(log=lambda *_: None)
         self.cards, self.published, self.opened, self.ollama = [], [], [], []
 
         def notify(method, args, fmt, reply):

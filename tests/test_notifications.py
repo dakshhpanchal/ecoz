@@ -6,14 +6,14 @@ from unittest.mock import MagicMock, patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_daemon
+import ecoz_daemon
 
 
 class TestNotificationActionRouting(unittest.TestCase):
     def setUp(self):
-        self.pn = penger_daemon.PhoneNotifications()
+        self.pn = ecoz_daemon.PhoneNotifications()
 
-    @patch("penger_daemon.HUB.publish")
+    @patch("ecoz_daemon.HUB.publish")
     def test_action_invoked_regular_button(self, mock_publish):
         # Register a notification with action button
         actions = [{"index": 0, "title": "Archive", "reply": False}]
@@ -46,7 +46,7 @@ class TestNotificationActionRouting(unittest.TestCase):
         self.pn.action_invoked(102, "a1")
         mock_popen.assert_called_once()
         cmd = mock_popen.call_args[0][0]
-        self.assertIn("penger_reply.py", cmd[2])
+        self.assertIn("ecoz_reply.py", cmd[2])
         self.assertEqual(cmd[3], "msg-2")
         self.assertEqual(cmd[4], "1")
 

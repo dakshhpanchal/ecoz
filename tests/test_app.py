@@ -12,7 +12,7 @@ sys.path.insert(0, str(DAEMON))
 
 class TestSendable(unittest.TestCase):
     def test_files_go_folders_and_missing_are_explained(self):
-        from penger_ui.files import sendable
+        from ecoz_ui.files import sendable
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "a.txt"
             f.write_text("x")
@@ -25,13 +25,13 @@ class TestSendable(unittest.TestCase):
 
 class TestClient(unittest.TestCase):
     def test_no_identity_means_service_down(self):
-        from penger_ui import client
+        from ecoz_ui import client
         with tempfile.TemporaryDirectory() as tmp, patch.object(client, "CONF", Path(tmp)):
             with self.assertRaises(client.ServiceDown):
                 client.status()
 
     def test_sms_never_raises(self):
-        from penger_ui import client
+        from ecoz_ui import client
         with tempfile.TemporaryDirectory() as tmp, patch.object(client, "CONF", Path(tmp)):
             reply = client.sms({"op": "threads"})
         self.assertFalse(reply["ok"])
@@ -40,14 +40,14 @@ class TestClient(unittest.TestCase):
 
 class TestCliOpensTheApp(unittest.TestCase):
     def test_settings_sms_pair_and_app_open_pages(self):
-        import penger_daemon as d
+        import ecoz_daemon as d
         cases = {("settings",): ["settings"], ("sms",): ["texts"], ("app",): [], ("app", "files"): ["files"]}
         for argv, page in cases.items():
-            with self.subTest(argv=argv), patch.object(sys, "argv", ["penger", *argv]), \
+            with self.subTest(argv=argv), patch.object(sys, "argv", ["ecoz", *argv]), \
                     patch("subprocess.Popen") as popen:
                 d.main()
             args = popen.call_args[0][0]
-            self.assertEqual(Path(args[2]).name, "penger_app.py")
+            self.assertEqual(Path(args[2]).name, "ecoz_app.py")
             self.assertEqual(args[3:], page)
 
 
@@ -59,21 +59,21 @@ class TestPagesBuild(unittest.TestCase):
         gi.require_version("Gtk", "4.0")
         gi.require_version("Adw", "1")
         from gi.repository import Adw
-        from penger_ui import window as w
+        from ecoz_ui import window as w
 
         Adw.init()
         # a fixed name collides on the shared session bus with another run still holding it
-        app = Adw.Application(application_id=f"app.penger.Test{os.getpid()}")
+        app = Adw.Application(application_id=f"app.ecoz.Test{os.getpid()}")
         app.register(None)
-        win = w.PengerWindow(app)
+        win = w.EcozWindow(app)
         status = {"paired": True, "phone_connected": True, "phone_address": "10.0.0.7",
                   "call": {"state": "ringing", "number": "+15550100", "name": "Alice"},
                   "transfers": [{"direction": "to-phone", "name": "a&b.pdf", "size": 2048, "state": "done",
                                  "time": 0}]}
-        import penger_notes
+        import ecoz_notes
         notes_dir = tempfile.TemporaryDirectory()
         self.addCleanup(notes_dir.cleanup)
-        with patch.object(w.client, "run_async"), patch.object(penger_notes, "NOTES_DIR", Path(notes_dir.name)):
+        with patch.object(w.client, "run_async"), patch.object(ecoz_notes, "NOTES_DIR", Path(notes_dir.name)):
             # no service calls, and no notes folder in your home
             for name in w.PAGES:
                 with self.subTest(page=name):

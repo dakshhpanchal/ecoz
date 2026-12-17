@@ -1,4 +1,4 @@
-"""Desktop environment abstraction layer for penger."""
+"""Desktop environment abstraction layer for ecoz."""
 from typing import Optional
 
 from .base import DesktopCapabilities, DesktopEnvironment

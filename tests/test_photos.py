@@ -10,8 +10,8 @@ from unittest.mock import MagicMock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_photos
-import penger_relay
+import ecoz_photos
+import ecoz_relay
 
 
 class FakeRequest:
@@ -63,7 +63,7 @@ class TestRelay(unittest.TestCase):
         self.cache = Path(self.tmp.name) / "from-phone"
 
     def relay(self, phone):
-        phone.relay = penger_relay.Relay(phone, self.cache)
+        phone.relay = ecoz_relay.Relay(phone, self.cache)
         return phone.relay
 
     def test_answer_comes_back(self):
@@ -71,11 +71,11 @@ class TestRelay(unittest.TestCase):
         self.assertEqual(relay.ask({"op": "photos"}, timeout=2), {"ok": True, "data": {"photos": []}})
 
     def test_phone_offline(self):
-        relay = penger_relay.Relay(lambda e, queue_offline=True: "dropped", self.cache)
+        relay = ecoz_relay.Relay(lambda e, queue_offline=True: "dropped", self.cache)
         self.assertFalse(relay.ask({"op": "photos"}, timeout=0.1)["ok"])
 
     def test_unasked_answer_and_upload_are_refused(self):
-        relay = penger_relay.Relay(lambda e, queue_offline=True: "delivered", self.cache)
+        relay = ecoz_relay.Relay(lambda e, queue_offline=True: "delivered", self.cache)
         req = FakeRequest("/v1/ask/response", json.dumps({"id": "nope", "ok": True}).encode())
         relay.handle_answer(req)
         self.assertEqual(req.replies, [(200, {"ok": False})])
@@ -96,24 +96,24 @@ class TestRelay(unittest.TestCase):
 
     def test_json_answer_cannot_fake_an_upload_path(self):
         relay = self.relay(PhoneThatAnswers({"ok": True, "path": "/etc/passwd"}))
-        photos = penger_photos.Photos(Path(self.tmp.name), relay, None, lambda png: None, lambda *a: None)
+        photos = ecoz_photos.Photos(Path(self.tmp.name), relay, None, lambda png: None, lambda *a: None)
         self.assertFalse(photos.full(3)["ok"])
 
     def test_upload_names(self):
-        self.assertEqual(penger_relay.upload_name("../../IMG_1.JPG"), "IMG_1.JPG")
-        self.assertIsNone(penger_relay.upload_name("evil.sh"))
-        self.assertIsNone(penger_relay.upload_name(".jpg"))
-        self.assertIsNone(penger_relay.upload_name(None))
+        self.assertEqual(ecoz_relay.upload_name("../../IMG_1.JPG"), "IMG_1.JPG")
+        self.assertIsNone(ecoz_relay.upload_name("evil.sh"))
+        self.assertIsNone(ecoz_relay.upload_name(".jpg"))
+        self.assertIsNone(ecoz_relay.upload_name(None))
 
     def test_only_newest_uploads_are_kept(self):
         relay = self.relay(PhoneThatAnswers(upload=b"img"))
-        for _ in range(penger_relay.KEEP_FILES + 3):
+        for _ in range(ecoz_relay.KEEP_FILES + 3):
             self.assertTrue(relay.ask({"op": "photo", "photo": 1}, timeout=2, upload=True)["ok"])
-        self.assertEqual(len(list(self.cache.iterdir())), penger_relay.KEEP_FILES)
+        self.assertEqual(len(list(self.cache.iterdir())), ecoz_relay.KEEP_FILES)
 
     def test_local_only(self):
         handler = MagicMock()
-        wrapped = penger_relay.local_only(handler)
+        wrapped = ecoz_relay.local_only(handler)
         req = FakeRequest("/v1/photos", local=False)
         wrapped(req)
         self.assertEqual(req.replies[0][0], 403)
@@ -129,18 +129,18 @@ class TestPhotos(unittest.TestCase):
     def test_clean_photos(self):
         good = {"id": 5, "name": "IMG.jpg", "date": 1700000000000, "folder": "Camera", "thumb": "QUJD",
                 "screenshot": False}
-        cleaned = penger_photos.clean_photos({"photos": [good, {"name": "no id"}, "junk",
+        cleaned = ecoz_photos.clean_photos({"photos": [good, {"name": "no id"}, "junk",
                                                          {**good, "id": 6, "thumb": "<script>"}]})
         self.assertEqual([p["id"] for p in cleaned], [5, 6])
         self.assertEqual(cleaned[0]["thumb"], "QUJD")
         self.assertEqual(cleaned[1]["thumb"], "")
-        self.assertEqual(penger_photos.clean_photos({"photos": [good] * 50}).__len__(), penger_photos.MAX_PHOTOS)
-        self.assertEqual(penger_photos.clean_photos(None), [])
+        self.assertEqual(ecoz_photos.clean_photos({"photos": [good] * 50}).__len__(), ecoz_photos.MAX_PHOTOS)
+        self.assertEqual(ecoz_photos.clean_photos(None), [])
 
     def test_list_passes_errors_through(self):
         relay = MagicMock()
         relay.ask.return_value = {"ok": False, "error": "Recent photos are off on the phone."}
-        photos = penger_photos.Photos(self.conf, relay, None, None, None)
+        photos = ecoz_photos.Photos(self.conf, relay, None, None, None)
         self.assertEqual(photos.request({"op": "list"}), {"ok": False, "error": "Recent photos are off on the phone."})
         self.assertFalse(photos.request({"op": "nonsense"})["ok"])
         self.assertFalse(photos.request({"op": "full", "id": "x"})["ok"])
@@ -149,7 +149,7 @@ class TestPhotos(unittest.TestCase):
         relay = MagicMock()
         relay.is_upload.return_value = False
         copy = MagicMock()
-        photos = penger_photos.Photos(self.conf, relay, None, copy, None, run=MagicMock())
+        photos = ecoz_photos.Photos(self.conf, relay, None, copy, None, run=MagicMock())
         self.assertFalse(photos.copy("/home/me/.ssh/id_ed25519")["ok"])
         copy.assert_not_called()
 
@@ -165,7 +165,7 @@ class TestPhotos(unittest.TestCase):
             return MagicMock(returncode=0)
 
         copied = []
-        photos = penger_photos.Photos(self.conf, relay, None, lambda png: copied.append(png), None, run=run)
+        photos = ecoz_photos.Photos(self.conf, relay, None, lambda png: copied.append(png), None, run=run)
         self.assertEqual(photos.copy(str(source)), {"ok": True})
         self.assertEqual(copied, [b"\x89PNG..."])
         self.assertFalse(Path(f"{source}.clip.png").exists())
@@ -173,7 +173,7 @@ class TestPhotos(unittest.TestCase):
     def test_screenshot_offer(self):
         call = MagicMock()
         call.return_value.unpack.return_value = (42,)
-        photos = penger_photos.Photos(self.conf, MagicMock(), call, None, None)
+        photos = ecoz_photos.Photos(self.conf, MagicMock(), call, None, None)
         photos.phone_new({"id": 7, "screenshot": False})
         call.assert_not_called()
         self.assertEqual(photos.version, 1)
@@ -188,7 +188,7 @@ class TestPhotos(unittest.TestCase):
                 threading.Event().wait(0.01)
             copy.assert_called_once_with(8)
         self.assertFalse(photos.action_invoked(42, "copy"))  # used up
-        (self.conf / penger_photos.SCREENSHOT_OFF_FLAG).touch()
+        (self.conf / ecoz_photos.SCREENSHOT_OFF_FLAG).touch()
         photos.phone_new({"id": 9, "screenshot": True})
         self.assertEqual(call.call_count, 1)
         with self.assertRaises((KeyError, TypeError, ValueError)):
@@ -196,16 +196,16 @@ class TestPhotos(unittest.TestCase):
 
     def test_screenshots_command(self):
         said = []
-        command = penger_photos.screenshots_command(self.conf)
+        command = ecoz_photos.screenshots_command(self.conf)
         command(["off"], lambda m, failed=False: said.append(m))
-        self.assertTrue((self.conf / penger_photos.SCREENSHOT_OFF_FLAG).exists())
+        self.assertTrue((self.conf / ecoz_photos.SCREENSHOT_OFF_FLAG).exists())
         command(["on"], lambda m, failed=False: said.append(m))
-        self.assertFalse((self.conf / penger_photos.SCREENSHOT_OFF_FLAG).exists())
+        self.assertFalse((self.conf / ecoz_photos.SCREENSHOT_OFF_FLAG).exists())
         self.assertIn("is on", said[-1])
 
     def test_photos_cli(self):
         said = []
-        penger_photos.photos_cli([], lambda m, failed=False: said.append(m),
+        ecoz_photos.photos_cli([], lambda m, failed=False: said.append(m),
                                  ask=lambda body: {"ok": True, "photos": [
                                      {"id": 1, "name": "a.jpg", "date": 0, "folder": "Camera"}]})
         self.assertIn("a.jpg  (Camera)", said[0])

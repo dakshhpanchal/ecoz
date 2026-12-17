@@ -7,8 +7,8 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_moments
-import penger_wasthatyou as wty
+import ecoz_moments
+import ecoz_wasthatyou as wty
 
 
 class FakeProcess:
@@ -25,7 +25,7 @@ class FakeProcess:
 
 class TestMoments(unittest.TestCase):
     def test_only_changes_are_passed_on(self):
-        m = penger_moments.Moments(log=lambda *_: None)
+        m = ecoz_moments.Moments(log=lambda *_: None)
         seen = []
         m.on("presence", lambda old, new, **_: seen.append((old, new)))
         for t, state in enumerate(["near", "near", "mid", "away", "away", "near"]):
@@ -33,7 +33,7 @@ class TestMoments(unittest.TestCase):
         self.assertEqual(seen, [(None, "near"), ("near", "mid"), ("mid", "away"), ("away", "near")])
 
     def test_away_for_and_heard(self):
-        m = penger_moments.Moments(log=lambda *_: None)
+        m = ecoz_moments.Moments(log=lambda *_: None)
         self.assertFalse(m.heard_recently(10, now=0))
         m.tick({"state": "near"}, now=0)
         m.tick({"state": "away"}, now=5)
@@ -43,7 +43,7 @@ class TestMoments(unittest.TestCase):
         self.assertEqual(m.away_for(now=200), 0)
 
     def test_lock_changes_once(self):
-        m = penger_moments.Moments(log=lambda *_: None)
+        m = ecoz_moments.Moments(log=lambda *_: None)
         seen = []
         m.on("lock", lambda locked: seen.append(locked))
         for locked in (True, True, False, False, True):
@@ -51,7 +51,7 @@ class TestMoments(unittest.TestCase):
         self.assertEqual(seen, [True, False, True])
 
     def test_a_failing_hook_does_not_stop_others(self):
-        m = penger_moments.Moments(log=lambda *_: None)
+        m = ecoz_moments.Moments(log=lambda *_: None)
         seen = []
         m.on("lock", lambda locked: 1 / 0)
         m.on("lock", lambda locked: seen.append(locked))
@@ -62,7 +62,7 @@ class TestMoments(unittest.TestCase):
 class TestWasThatYou(unittest.TestCase):
     def setUp(self):
         self.conf = Path(tempfile.mkdtemp())
-        self.moments = penger_moments.Moments(log=lambda *_: None)
+        self.moments = ecoz_moments.Moments(log=lambda *_: None)
         self.sent, self.locks, self.started = [], [], []
         self.lock_ok = True
 
@@ -116,7 +116,7 @@ class TestWasThatYou(unittest.TestCase):
         self.moments.tick({"state": "away"}, now=20)
         self.feature.lock_changed(False, now=30)  # away for only 10 s
         self.assertEqual(self.alerts(), [])
-        fresh = penger_moments.Moments(log=lambda *_: None)
+        fresh = ecoz_moments.Moments(log=lambda *_: None)
         feature = wty.WasThatYou(self.conf, fresh, self.sent.append, lock=lambda: True)
         fresh.tick({"state": "away"}, now=0)  # the beacon was never heard here: proximity isn't really set up
         feature.lock_changed(False, now=500)

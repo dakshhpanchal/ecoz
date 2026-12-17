@@ -7,18 +7,18 @@ from unittest.mock import patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_tray
+import ecoz_tray
 
 
 class TrayCase(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.conf = Path(self._tmp.name)
-        patcher = patch.object(penger_tray, "CONF", self.conf)
+        patcher = patch.object(ecoz_tray, "CONF", self.conf)
         patcher.start()
         self.addCleanup(patcher.stop)
         self.addCleanup(self._tmp.cleanup)
-        self.tray = penger_tray.PengerTray(bus=None)
+        self.tray = ecoz_tray.EcozTray(bus=None)
 
     def labels(self):
         return [item["label"] for item in self.tray.items() if item["kind"] != "separator"]
@@ -30,7 +30,7 @@ class TrayCase(unittest.TestCase):
 class TestTrayMenu(TrayCase):
     def test_status_line_follows_the_service(self):
         self.tray.set_status(None)
-        self.assertEqual(self.labels()[0], "Penger service isn't running")
+        self.assertEqual(self.labels()[0], "ecoz service isn't running")
         self.tray.set_status({"paired": True, "phone_connected": True, "phone_address": "10.0.0.7"})
         self.assertEqual(self.labels()[0], "Phone connected (10.0.0.7)")
         self.tray.set_status({"paired": True, "phone_connected": False, "phone_address": None})
@@ -39,7 +39,7 @@ class TestTrayMenu(TrayCase):
         self.assertEqual(self.labels()[0], "No phone paired")
 
     def test_quick_actions_and_shortcuts_are_there(self):
-        for label in ("Open Penger", "Send Clipboard to Phone", "Get Phone's Clipboard", "Ring My Phone",
+        for label in ("Open ecoz", "Send Clipboard to Phone", "Get Phone's Clipboard", "Ring My Phone",
                       "Texts", "Notifications", "Notes", "Files", "Calls", "Pair a Phone…", "Settings…",
                       "Hide Tray Icon"):
             self.assertIn(label, self.labels())
@@ -58,7 +58,7 @@ class TestTrayMenu(TrayCase):
         self.assertEqual(self.labels()[1], "On the phone's hotspot: 12.3 MB used")
 
     def test_hide_keeps_the_id_the_app_uses(self):
-        self.assertEqual(self.item("Hide Tray Icon")["id"], penger_tray.QUIT_ID)
+        self.assertEqual(self.item("Hide Tray Icon")["id"], ecoz_tray.QUIT_ID)
 
 
 class TestTrayDBus(TrayCase):

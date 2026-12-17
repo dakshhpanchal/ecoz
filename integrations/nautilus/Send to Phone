@@ -2,5 +2,5 @@
 # Files (Nautilus) script: right-click files -> Scripts -> Send to Phone.
 # Nautilus passes the selection, one path per line, in NAUTILUS_SCRIPT_SELECTED_FILE_PATHS.
 [ -n "$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS" ] || exit 0
-CMD="$HOME/.local/bin/penger"
+CMD="$HOME/.local/bin/ecoz"
 printf '%s' "$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS" | xargs -d '\n' "$CMD" send-file

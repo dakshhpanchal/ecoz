@@ -6,8 +6,8 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_moments
-import penger_walktalk as wt
+import ecoz_moments
+import ecoz_walktalk as wt
 
 NEAR = {"state": "near", "rssi": -66, "peak_rssi": -64}
 AWAY = {"state": "away", "rssi": None, "peak_rssi": None}
@@ -31,7 +31,7 @@ class FakeBlueZ:
 class TestWalkTalk(unittest.TestCase):
     def setUp(self):
         self.conf = Path(tempfile.mkdtemp())
-        self.moments = penger_moments.Moments(log=lambda *_: None)
+        self.moments = ecoz_moments.Moments(log=lambda *_: None)
         self.bluez = FakeBlueZ()
         self.idle = 120
         self.feature = wt.WalkTalk(self.conf, self.moments, idle_seconds=lambda: self.idle, bluez=self.bluez,

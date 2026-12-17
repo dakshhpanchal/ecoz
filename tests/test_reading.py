@@ -6,8 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_moments
-import penger_reading as rd
+import ecoz_moments
+import ecoz_reading as rd
 
 
 class FakeSaver:
@@ -25,7 +25,7 @@ class FakeSaver:
 class TestReading(unittest.TestCase):
     def setUp(self):
         self.conf = Path(tempfile.mkdtemp())
-        self.moments = penger_moments.Moments(log=lambda *_: None)
+        self.moments = ecoz_moments.Moments(log=lambda *_: None)
         self.moments.locked = False
         self.saver, self.now, self.idle, self.battery = FakeSaver(), 0.0, 30.0, None
         self.r = rd.ReadingMode(self.conf, self.moments, lambda: self.idle, lambda: self.battery,

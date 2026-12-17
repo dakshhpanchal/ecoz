@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_actions
+import ecoz_actions
 
 
 class FakeProc:
@@ -29,7 +29,7 @@ class TestPhoneCommands(unittest.TestCase):
             self.started.append(proc)
             return proc
 
-        self.pc = penger_actions.PhoneCommands(
+        self.pc = ecoz_actions.PhoneCommands(
             self.conf, lock=lambda: self.calls.append("lock"), suspend=lambda: self.calls.append("suspend"),
             notify=lambda *a: self.notes.append(a), log=lambda _m: None, popen=popen, background=lambda fn: fn())
 
@@ -88,7 +88,7 @@ class TestPhoneCommands(unittest.TestCase):
         self.assertEqual(self.pc.run({"id": cid}), {"ran": "Long"})
 
     def test_switched_off(self):
-        (self.conf / penger_actions.OFF_FLAG).touch()
+        (self.conf / ecoz_actions.OFF_FLAG).touch()
         self.assertEqual(self.pc.list({}), {"enabled": False, "commands": []})
         self.assertFalse(self.pc.run({"id": "lock"})["ok"])
         self.assertEqual(self.calls, [])

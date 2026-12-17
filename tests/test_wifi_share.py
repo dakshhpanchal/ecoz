@@ -7,7 +7,7 @@ from pathlib import Path
 DAEMON = Path(__file__).resolve().parent.parent / "daemon"
 sys.path.insert(0, str(DAEMON))
 
-import penger_wifi
+import ecoz_wifi
 
 
 def wifi(ssid, key_mgmt=None, timestamp=0, hidden=False, mode="infrastructure"):
@@ -54,7 +54,7 @@ class TestSavedNetworks(unittest.TestCase):
         }, active=["/c/home"], secrets={"/c/home": "correct horse", "/c/new": "battery staple"})
 
     def test_lists_wifi_only_current_first_then_recent(self):
-        networks = penger_wifi.saved_networks(self.nm)
+        networks = ecoz_wifi.saved_networks(self.nm)
         self.assertEqual([n["ssid"] for n in networks], ["Home", "Cafe", "Flat", "Work", "Old"])
         self.assertTrue(networks[0]["active"])
         by_name = {n["ssid"]: n for n in networks}
@@ -65,36 +65,36 @@ class TestSavedNetworks(unittest.TestCase):
         self.assertIn("WEP", by_name["Old"]["problem"])
 
     def test_find_by_name_or_current(self):
-        networks = penger_wifi.saved_networks(self.nm)
-        self.assertEqual(penger_wifi.find(networks)["ssid"], "Home")
-        self.assertEqual(penger_wifi.find(networks, "Flat")["ssid"], "Flat")
-        self.assertIsNone(penger_wifi.find(networks, "Nope"))
+        networks = ecoz_wifi.saved_networks(self.nm)
+        self.assertEqual(ecoz_wifi.find(networks)["ssid"], "Home")
+        self.assertEqual(ecoz_wifi.find(networks, "Flat")["ssid"], "Flat")
+        self.assertIsNone(ecoz_wifi.find(networks, "Nope"))
 
     def test_password_asks_nm_interactively(self):
-        network = penger_wifi.find(penger_wifi.saved_networks(self.nm), "Flat")
-        self.assertEqual(penger_wifi.password(network, self.nm), "battery staple")
+        network = ecoz_wifi.find(ecoz_wifi.saved_networks(self.nm), "Flat")
+        self.assertEqual(ecoz_wifi.password(network, self.nm), "battery staple")
         self.assertIn(("/c/new", "GetSecrets", True), self.nm.calls)  # polkit may prompt
 
     def test_open_network_needs_no_password(self):
-        network = penger_wifi.find(penger_wifi.saved_networks(self.nm), "Cafe")
-        self.assertIsNone(penger_wifi.password(network, self.nm))
+        network = ecoz_wifi.find(ecoz_wifi.saved_networks(self.nm), "Cafe")
+        self.assertIsNone(ecoz_wifi.password(network, self.nm))
         self.assertNotIn("GetSecrets", [c[1] for c in self.nm.calls])
 
     def test_refusal_becomes_permission_error(self):
         self.nm.refuse = True
-        network = penger_wifi.find(penger_wifi.saved_networks(self.nm), "Home")
+        network = ecoz_wifi.find(ecoz_wifi.saved_networks(self.nm), "Home")
         with self.assertRaises(PermissionError) as raised:
-            penger_wifi.password(network, self.nm)
+            ecoz_wifi.password(network, self.nm)
         self.assertEqual(str(raised.exception), "Not authorized")
 
 
 class TestPayload(unittest.TestCase):
     def test_payload_passes_the_check(self):
         network = {"ssid": "Home", "security": "wpa", "hidden": False}
-        value = penger_wifi.payload(network, "correct horse")
-        self.assertIsNone(penger_wifi.check(value))
+        value = ecoz_wifi.payload(network, "correct horse")
+        self.assertIsNone(ecoz_wifi.check(value))
         self.assertEqual(json.loads(value)["password"], "correct horse")
-        self.assertIsNone(penger_wifi.check(penger_wifi.payload({"ssid": "Cafe", "security": "open", "hidden": False}, None)))
+        self.assertIsNone(ecoz_wifi.check(ecoz_wifi.payload({"ssid": "Cafe", "security": "open", "hidden": False}, None)))
 
     def test_check_refuses_bad_networks(self):
         for bad in ({"ssid": "", "security": "open"}, {"ssid": "x" * 33, "security": "open"},
@@ -102,26 +102,26 @@ class TestPayload(unittest.TestCase):
                     {"ssid": "Home", "security": "wpa", "password": "short"},
                     {"ssid": "Home", "security": "wpa"},
                     {"ssid": "Cafe", "security": "open", "password": "12345678"}):
-            self.assertIsNotNone(penger_wifi.check(json.dumps(bad)), bad)
-        self.assertIsNotNone(penger_wifi.check("not json"))
-        self.assertIsNone(penger_wifi.check(json.dumps({"ssid": "Home", "security": "sae", "password": "a" * 64})))
+            self.assertIsNotNone(ecoz_wifi.check(json.dumps(bad)), bad)
+        self.assertIsNotNone(ecoz_wifi.check("not json"))
+        self.assertIsNone(ecoz_wifi.check(json.dumps({"ssid": "Home", "security": "sae", "password": "a" * 64})))
 
     def test_phone_answer(self):
-        self.assertEqual(penger_wifi.result_message(json.dumps({"ssid": "Home", "saved": True})),
+        self.assertEqual(ecoz_wifi.result_message(json.dumps({"ssid": "Home", "saved": True})),
                          ("Phone saved Wi-Fi", "Home"))
-        self.assertIsNone(penger_wifi.result_message("{}"))
+        self.assertIsNone(ecoz_wifi.result_message("{}"))
 
 
 class TestServiceRules(unittest.TestCase):
     def test_wifi_is_only_pushed_by_the_laptop_and_checked(self):
-        import penger_daemon
-        good = penger_wifi.payload({"ssid": "Home", "security": "wpa", "hidden": False}, "correct horse")
+        import ecoz_daemon
+        good = ecoz_wifi.payload({"ssid": "Home", "security": "wpa", "hidden": False}, "correct horse")
         push = ("url", "text", "pull", "clip", "ring", "notif-action", "files", "call", "wifi")
-        self.assertIsNone(penger_daemon.check_item("wifi", good, push))
-        self.assertEqual(penger_daemon.check_item("wifi", good, ("url", "text", "clip", "code", "wifi-result")),
+        self.assertIsNone(ecoz_daemon.check_item("wifi", good, push))
+        self.assertEqual(ecoz_daemon.check_item("wifi", good, ("url", "text", "clip", "code", "wifi-result")),
                          "unknown type")  # the phone can't send the laptop a network
-        self.assertIsNotNone(penger_daemon.check_item("wifi", json.dumps({"ssid": "Home", "security": "wpa"}), push))
-        source = (DAEMON / "penger_daemon.py").read_text()
+        self.assertIsNotNone(ecoz_daemon.check_item("wifi", json.dumps({"ssid": "Home", "security": "wpa"}), push))
+        source = (DAEMON / "ecoz_daemon.py").read_text()
         self.assertIn('"Wi-Fi sharing is local only"', source)
 
 

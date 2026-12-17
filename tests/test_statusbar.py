@@ -1,4 +1,4 @@
-"""penger status: the bar's summary and the change-only stream."""
+"""ecoz status: the bar's summary and the change-only stream."""
 import io
 import json
 import sys
@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_statusbar as sb
+import ecoz_statusbar as sb
 
 
 def summary(**kw):

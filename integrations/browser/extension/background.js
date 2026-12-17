@@ -1,8 +1,8 @@
-// Penger's background script: the right-click menu, and the one place that talks to the native host.
-// Every request goes through the host (app.penger.browser), which the browser starts for that one
+// ecoz's background script: the right-click menu, and the one place that talks to the native host.
+// Every request goes through the host (app.ecoz.browser), which the browser starts for that one
 // message and stops afterwards; the extension itself has no network access.
 const api = globalThis.browser ?? chrome;
-const HOST = "app.penger.browser";
+const HOST = "app.ecoz.browser";
 
 function isWeb(url) {
   return typeof url === "string" && /^https?:\/\//.test(url);
@@ -12,7 +12,7 @@ async function ask(message) {
   try {
     return await api.runtime.sendNativeMessage(HOST, message);
   } catch (e) {
-    return { ok: false, error: "Penger's browser helper isn't installed. Run install.sh again." };
+    return { ok: false, error: "ecoz's browser helper isn't installed. Run install.sh again." };
   }
 }
 
@@ -40,20 +40,20 @@ async function sendText(text) {
 
 async function createMenus() {
   await api.contextMenus.removeAll();
-  api.contextMenus.create({ id: "penger-page", title: "Send page to phone", contexts: ["page"] });
-  api.contextMenus.create({ id: "penger-link", title: "Send link to phone", contexts: ["link"] });
-  api.contextMenus.create({ id: "penger-selection", title: "Send selection to phone", contexts: ["selection"] });
+  api.contextMenus.create({ id: "ecoz-page", title: "Send page to phone", contexts: ["page"] });
+  api.contextMenus.create({ id: "ecoz-link", title: "Send link to phone", contexts: ["link"] });
+  api.contextMenus.create({ id: "ecoz-selection", title: "Send selection to phone", contexts: ["selection"] });
 }
 
 api.runtime.onInstalled.addListener(createMenus);
 
 api.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId === "penger-page") await sendTab(tab);
-  else if (info.menuItemId === "penger-link" && isWeb(info.linkUrl)) await ask({ op: "tab", url: info.linkUrl, title: "" });
-  else if (info.menuItemId === "penger-selection" && info.selectionText) await sendText(info.selectionText);
+  if (info.menuItemId === "ecoz-page") await sendTab(tab);
+  else if (info.menuItemId === "ecoz-link" && isWeb(info.linkUrl)) await ask({ op: "tab", url: info.linkUrl, title: "" });
+  else if (info.menuItemId === "ecoz-selection" && info.selectionText) await sendText(info.selectionText);
 });
 
-// "Continue on phone" (off by default, switched in Penger's settings): keep one helper open so the
+// "Continue on phone" (off by default, switched in ecoz's settings): keep one helper open so the
 // service can ask, at the moment you walk away, which page is open. Nothing is sent until it asks.
 // With the setting off, the helper says so and closes, and we don't keep it.
 let port = null;

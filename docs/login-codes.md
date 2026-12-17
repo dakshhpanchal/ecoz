@@ -5,14 +5,14 @@ laptop shows it in a notification with a **Copy code** button. No retyping from 
 
 ## Set it up once
 
-1. **On the phone:** in the Penger app, switch on **Login codes on the laptop**. Android asks whether
-   Penger may read texts: allow it, so codes sent by SMS are found even when Android hides them in
+1. **On the phone:** in the ecoz app, switch on **Login codes on the laptop**. Android asks whether
+   ecoz may read texts: allow it, so codes sent by SMS are found even when Android hides them in
    notifications (see below). Codes from other apps' notifications need notification access, which
-   Penger already asks for when you switch on notification mirroring.
+   ecoz already asks for when you switch on notification mirroring.
 2. **On the laptop:** nothing to do. If you would rather have codes copied without a click, switch on
-   **Settings → Copy login codes automatically**, or run `penger codes on`. It is off by default.
+   **Settings → Copy login codes automatically**, or run `ecoz codes on`. It is off by default.
 
-**Receive from laptop** must be on in the phone app: texts are only watched while Penger is connected.
+**Receive from laptop** must be on in the phone app: texts are only watched while ecoz is connected.
 
 ## What happens to a code
 
@@ -23,7 +23,7 @@ laptop shows it in a notification with a **Copy code** button. No retyping from 
 - On the laptop the notification is marked transient, so it isn't kept in the notification history.
 - **Copy code** puts the code on the clipboard marked as a password
   (`x-kde-passwordManagerHint: secret`), so Klipper and other clipboard managers don't keep it in
-  their history. Penger's clipboard sync doesn't send it back to the phone either.
+  their history. ecoz's clipboard sync doesn't send it back to the phone either.
 - After 60 seconds the clipboard is cleared, if it still holds the code.
 - Codes are never written to disk or to the journal.
 
@@ -34,16 +34,16 @@ up in Klipper's history until it's cleared. GNOME has no clipboard history of it
 ## Android 15 hides codes in notifications
 
 From Android 15, notifications that contain a one-time code are shown to ordinary notification
-listeners with the text replaced by "Sensitive notification content hidden". Penger then finds no
-code in them and sends nothing. Codes that arrive by SMS still work, because Penger reads them from
+listeners with the text replaced by "Sensitive notification content hidden". ecoz then finds no
+code in them and sends nothing. Codes that arrive by SMS still work, because ecoz reads them from
 the inbox (that's why it asks to read texts).
 
 For codes that arrive only as app notifications (an authenticator app, a banking app), you can let
-Penger see them with one command over USB debugging:
+ecoz see them with one command over USB debugging:
 
 ```bash
-adb shell cmd appops set app.penger RECEIVE_SENSITIVE_NOTIFICATIONS allow
+adb shell cmd appops set app.ecoz RECEIVE_SENSITIVE_NOTIFICATIONS allow
 ```
 
-This lasts until Penger is uninstalled. To undo it, run the same command with `default` instead of
+This lasts until ecoz is uninstalled. To undo it, run the same command with `default` instead of
 `allow`.

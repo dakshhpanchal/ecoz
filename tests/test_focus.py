@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_focus
+import ecoz_focus
 from desktop.kde import KdeDesktop, plasma_dnd_until
 
 
@@ -39,7 +39,7 @@ class TestFocus(unittest.TestCase):
         self.conf = Path(self.tmp.name)
         self.desktop = FakeDesktop()
         self.sent = []
-        self.focus = penger_focus.Focus(self.conf, self.desktop, self.publish)
+        self.focus = ecoz_focus.Focus(self.conf, self.desktop, self.publish)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -123,10 +123,10 @@ class TestFocus(unittest.TestCase):
         self.assertEqual(self.desktop.writes, [])
 
     def test_parse_phone_report(self):
-        self.assertTrue(penger_focus.parse_phone_report(b'{"dnd": true}'))
+        self.assertTrue(ecoz_focus.parse_phone_report(b'{"dnd": true}'))
         for bad in (b'{"dnd": "yes"}', b'[]', b'{}'):
             with self.assertRaises(ValueError):
-                penger_focus.parse_phone_report(bad)
+                ecoz_focus.parse_phone_report(bad)
 
 
 class TestKdeDnd(unittest.TestCase):

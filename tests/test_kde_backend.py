@@ -124,13 +124,13 @@ class TestKdeBackend(unittest.TestCase):
             # Install
             installed = self.kde.install_file_manager_integration(repo_dir, data_dir)
             self.assertTrue(len(installed) >= 1)
-            service_file = data_dir / "kio" / "servicemenus" / "penger-send-to-phone.desktop"
+            service_file = data_dir / "kio" / "servicemenus" / "ecoz-send-to-phone.desktop"
             self.assertTrue(service_file.exists())
 
             # Verify contents
             content = service_file.read_text()
             self.assertIn("Name=Send to Phone", content)
-            self.assertIn("Exec=penger send-file %F", content)
+            self.assertIn("Exec=ecoz send-file %F", content)
             self.assertIn("Actions=sendToPhone;", content)
 
             # Idempotent install

@@ -7,9 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "daemon"))
 
-import penger_hotspot
-import penger_leftbehind as lb
-import penger_places
+import ecoz_hotspot
+import ecoz_leftbehind as lb
+import ecoz_places
 
 
 class FakeAdvertiser:
@@ -63,22 +63,22 @@ class TestLeftBehind(unittest.TestCase):
         self.assertEqual(self.adv.calls[-2:], [False, True])
 
     def test_advertiser_takes_its_own_role_and_path(self):
-        adv = penger_hotspot.Advertiser("token", None, role=lb.ROLE, path=lb.ADVERT_PATH, interval_ms=lb.INTERVAL_MS)
-        self.assertEqual((adv._role, adv._path, adv._interval), (4, "/app/penger/advert1", (600, 900)))
-        default = penger_hotspot.Advertiser("token", None)
-        self.assertEqual(default._path, penger_hotspot.ADVERT_PATH)
+        adv = ecoz_hotspot.Advertiser("token", None, role=lb.ROLE, path=lb.ADVERT_PATH, interval_ms=lb.INTERVAL_MS)
+        self.assertEqual((adv._role, adv._path, adv._interval), (4, "/app/ecoz/advert1", (600, 900)))
+        default = ecoz_hotspot.Advertiser("token", None)
+        self.assertEqual(default._path, ecoz_hotspot.ADVERT_PATH)
 
 
 class TestPlaceListeners(unittest.TestCase):
     def test_a_new_mark_on_the_current_network_is_told(self):
         conf = Path(tempfile.mkdtemp())
-        places = penger_places.Places(conf)
+        places = ecoz_places.Places(conf)
         places.ssid = "Cafe"
         heard = []
         places.listeners.append(heard.append)
         places.reload()
         self.assertEqual(heard, [])  # nothing changed
-        penger_places.Places(conf).mark("Cafe", "public")
+        ecoz_places.Places(conf).mark("Cafe", "public")
         places.reload()
         self.assertEqual(heard, ["public"])
 
