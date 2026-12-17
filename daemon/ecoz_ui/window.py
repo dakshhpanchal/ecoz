@@ -10,6 +10,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 import importlib
 
 from . import client
+from .common import themed
 
 # name -> (module, class, sidebar title, icon). Modules are imported when their page is first shown.
 PAGES = {
@@ -95,7 +96,7 @@ class EcozWindow(Adw.ApplicationWindow):
         self._nav = Gtk.ListBox(css_classes=["navigation-sidebar"])
         for name, (_module, _cls, title, icon) in PAGES.items():
             row_box = Gtk.Box(spacing=12, margin_top=4, margin_bottom=4)
-            row_box.append(Gtk.Image(icon_name=icon))
+            row_box.append(Gtk.Image(icon_name=themed(icon)))
             row_box.append(Gtk.Label(label=title, xalign=0))
             row = Gtk.ListBoxRow(child=row_box)
             row.page_name = name
@@ -296,6 +297,7 @@ class EcozApp(Adw.Application):
 
     def __init__(self):
         super().__init__(application_id="app.ecoz.ecoz", flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        Gtk.Window.set_default_icon_name("ecoz")   # the cat, from install.sh (X11 and the about dialog)
 
     def do_command_line(self, command_line):
         args = command_line.get_arguments()[1:]

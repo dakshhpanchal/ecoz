@@ -8,7 +8,7 @@ import json
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 from . import client
-from .common import Page, ago
+from .common import Page, ago, themed
 
 MAX_TEXT_LINES = 4
 
@@ -38,7 +38,7 @@ class NotificationsPage(Page):
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
 
         self._empty = Adw.StatusPage(
-            icon_name="notifications-symbolic", title="All quiet",
+            icon_name=themed("notifications-symbolic"), title="All quiet",
             description="Phone notifications appear here while they are still on the phone. "
                         "Needs “Mirror notifications” on in the ecoz app on your phone.")
         self._stack = Gtk.Stack()

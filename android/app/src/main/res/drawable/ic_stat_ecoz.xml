@@ -3,8 +3,9 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- laptop with an arrow leaving it; status-bar icons must be single-colour -->
+    <!-- ecoz the cat's head, eyes and nose cut out; status-bar icons must be single-colour -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M5,6h9v2H7v7h10v-3h2v3h2v2H3v-2h2zM15,3l5,4l-5,4v-2.5h-3v-3h3z" />
+        android:fillType="evenOdd"
+        android:pathData="M4,11.2 L4.5,3 L9.7,6.8 Q12,6.2 14.3,6.8 L19.5,3 L20,11.2 C20.6,16.6 16.8,20.8 12,20.8 C7.2,20.8 3.4,16.6 4,11.2 Z M7.199999999999999,12.8 a1.4,1.8 0 1,0 2.8,0 a1.4,1.8 0 1,0 -2.8,0 Z M14.0,12.8 a1.4,1.8 0 1,0 2.8,0 a1.4,1.8 0 1,0 -2.8,0 Z M10.8,15.6 L13.2,15.6 L12,17 Z" />
 </vector>

@@ -22,6 +22,10 @@ from gi.repository import Gio, GLib  # noqa: E402
 
 CONF = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "ecoz"
 REPO = Path(__file__).resolve().parent.parent
+# ecoz the cat, installed by install.sh into the user's icon theme; IconThemePath helps hosts that
+# don't look there, and IconPixmap is the last resort for hosts that can't find the name at all.
+ICON_NAME = "ecoz-symbolic"
+ICON_THEME_PATH = str(Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "icons")
 BUS_NAME = "app.ecoz.Tray"  # owning it keeps a second tray icon from appearing
 QUIT_ID = 12                  # the app's Settings hides the tray by "clicking" this item
 POLL_SECONDS = 5             # only while the service is down: try its change feed again
@@ -43,6 +47,8 @@ SNI_XML = """<node>
     <property name="Title" type="s" access="read"/>
     <property name="Status" type="s" access="read"/>
     <property name="IconName" type="s" access="read"/>
+    <property name="IconThemePath" type="s" access="read"/>
+    <property name="IconPixmap" type="a(iiay)" access="read"/>
     <property name="OverlayIconName" type="s" access="read"/>
     <property name="AttentionIconName" type="s" access="read"/>
     <property name="AttentionMovieName" type="s" access="read"/>
@@ -372,7 +378,9 @@ class EcozTray:
             "Id": GLib.Variant("s", "ecoz"),
             "Title": GLib.Variant("s", "ecoz"),
             "Status": GLib.Variant("s", "Active"),
-            "IconName": GLib.Variant("s", "phone-symbolic"),
+            "IconName": GLib.Variant("s", ICON_NAME),
+            "IconThemePath": GLib.Variant("s", ICON_THEME_PATH),
+            "IconPixmap": GLib.Variant("a(iiay)", [ecoz_pixmap()]),
             "OverlayIconName": GLib.Variant("s", ""),
             "AttentionIconName": GLib.Variant("s", ""),
             "AttentionMovieName": GLib.Variant("s", ""),

@@ -48,7 +48,7 @@ def set_tray(on):
         AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
         AUTOSTART.write_text(
             "[Desktop Entry]\nType=Application\nName=ecoz tray icon\n"
-            f"Exec={sys.executable} -I {TRAY}\nIcon=phone-symbolic\nNoDisplay=true\n"
+            f"Exec={sys.executable} -I {TRAY}\nIcon=ecoz-symbolic\nNoDisplay=true\n"
             "X-GNOME-Autostart-enabled=true\n")
         if not tray_running():
             subprocess.Popen([sys.executable, "-I", str(TRAY)], stdin=subprocess.DEVNULL,

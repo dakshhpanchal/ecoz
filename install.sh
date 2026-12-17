@@ -50,6 +50,13 @@ say "service:   $UNITS/ecoz.service"
 cp "$REPO/daemon/ecoz-phone-near.target" "$UNITS/ecoz-phone-near.target"
 say "target:    $UNITS/ecoz-phone-near.target  (started while the phone is near: docs/hooks.md)"
 
+mkdir -p "$DATA/icons/hicolor/scalable/apps" "$DATA/icons/hicolor/symbolic/apps"
+cp "$REPO/integrations/icons/ecoz.svg" "$DATA/icons/hicolor/scalable/apps/ecoz.svg"
+cp "$REPO/integrations/icons/ecoz-symbolic.svg" "$DATA/icons/hicolor/symbolic/apps/ecoz-symbolic.svg"
+command -v gtk4-update-icon-cache >/dev/null 2>&1 && [ -f "$DATA/icons/hicolor/index.theme" ] \
+  && gtk4-update-icon-cache -q "$DATA/icons/hicolor" 2>/dev/null || true
+say "icons:     $DATA/icons/hicolor  (ecoz the cat)"
+
 sed "s#@HOME@#$HOME#" "$REPO/integrations/ecoz.desktop.in" > "$DATA/applications/ecoz.desktop"
 say "launcher:  $DATA/applications/ecoz.desktop  (opens the ecoz app)"
 

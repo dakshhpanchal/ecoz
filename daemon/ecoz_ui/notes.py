@@ -7,7 +7,7 @@ import time
 
 from gi.repository import Adw, Gio, GLib, Gtk, Pango
 
-from .common import Page, escape
+from .common import Page, escape, themed
 
 SAVE_DELAY_MS = 700
 
@@ -90,7 +90,7 @@ class NotesPage(Page):
         editor.append(head)
         editor.append(self._body)
 
-        pick = Adw.StatusPage(icon_name="note-symbolic", title="Notes and to-do lists",
+        pick = Adw.StatusPage(icon_name=themed("note-symbolic"), title="Notes and to-do lists",
                               description="They live on your laptop and your phone, can be edited on either, "
                                           "and sync when your phone connects. If both change the same note "
                                           "while apart, both versions are kept.")

@@ -7,6 +7,21 @@ from . import client
 
 CONF = client.CONF
 
+# Icons that some themes lack (Yaru has no notifications-symbolic or note-symbolic; Breeze has them
+# but lacks the Adwaita names): the first is used when the theme has it, otherwise the second.
+FALLBACK_ICONS = {"notifications-symbolic": "preferences-system-notifications-symbolic",
+                  "note-symbolic": "document-edit-symbolic"}
+
+
+def themed(name):
+    """name, or its fallback when the current icon theme doesn't have it."""
+    from gi.repository import Gdk, Gtk
+    fallback = FALLBACK_ICONS.get(name)
+    display = Gdk.Display.get_default()
+    if fallback is None or display is None or Gtk.IconTheme.get_for_display(display).has_icon(name):
+        return name
+    return fallback
+
 
 def flag_row(title, subtitle, flag_name, on_when_present):
     """A switch backed by a flag file in ~/.config/ecoz, which the service reads on every use.
