@@ -1,6 +1,8 @@
 """Settings: pairing, proximity lock and unlock, the hotspot request, the tray icon, and what this desktop supports.
 
-Only the laptop's own settings live here. The phone's switches are set in the phone app.
+The laptop's own settings, plus "On your phone" groups for the settings the phone keeps, which change
+on the phone through the service (phone_settings.py). Settings both sides keep stay in step by
+themselves (ecoz_sync.py), so their switches here re-read when the phone changes one.
 """
 import os
 import subprocess
@@ -193,10 +195,13 @@ class SettingsPage(Page):
         from .focus_settings import FocusSettings
         self._focus = FocusSettings(self)
 
+        from .phone_settings import PhoneSettings
+        self._phone_settings = PhoneSettings(lambda: self.window)
+        self._laptop_values = None
         self.widget = self._sections_view(
-            [phone, proximity, *self._focus.groups, internet, *feature_groups, system])
+            [phone, proximity, *self._focus.groups, internet, *feature_groups, system], self._phone_settings.groups)
 
-    def _sections_view(self, groups):
+    def _sections_view(self, groups, phone_groups):
         """The groups under six headings, with a search field that narrows them to the rows that match."""
         by_title = {g.get_title(): g for g in groups}
         self._section_groups = []  # [(heading label, [groups])]
@@ -211,6 +216,8 @@ class SettingsPage(Page):
             placed.update(titles)
             if index == len(SECTIONS) - 1:  # anything new that nobody filed yet lands in the last section
                 mine += [g for t, g in by_title.items() if t not in placed]
+            if name in phone_groups:
+                mine.append(phone_groups[name])
             heading = Gtk.Label(label=name, xalign=0, css_classes=["title-3"])
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
             box.append(heading)
@@ -277,11 +284,7 @@ class SettingsPage(Page):
         ]
 
     def shown(self):
-        for row in (self._listen, self._autolock, self._unlock, self._hotspot, self._codes, *self._feature_rows):
-            row.refresh()
-        self._refresh_unlock()
-        self._internet.shown()
-        self._focus.shown()
+        self._refresh_flags()
         self._tray.handler_block(self._tray_handler)
         self._tray.set_active(AUTOSTART.exists() or tray_running())
         self._tray.handler_unblock(self._tray_handler)
@@ -289,6 +292,14 @@ class SettingsPage(Page):
         self._tray.set_sensitive(supported)
         if not supported:
             self._tray.set_subtitle("This desktop's panel doesn't show tray icons.")
+
+    def _refresh_flags(self):
+        """Re-read every switch backed by a flag file (the CLI or the phone may have changed one)."""
+        for row in (self._listen, self._autolock, self._unlock, self._hotspot, self._codes, *self._feature_rows):
+            row.refresh()
+        self._refresh_unlock()
+        self._internet.shown()
+        self._focus.shown()
 
     def _refresh_unlock(self):
         has_key = (CONF / "unlock-key.der").exists()
@@ -315,6 +326,12 @@ class SettingsPage(Page):
             self._pair_dialog.close()  # the phone just connected: pairing worked
             self.window.toast("Phone paired")
         self._was_connected = connected
+        self._phone_settings.on_status(status)
+        laptop_values = ((status or {}).get("settings") or {}).get("laptop")
+        if laptop_values is not None and laptop_values != self._laptop_values:
+            if self._laptop_values is not None:  # the phone (or the CLI) changed one: show it
+                self._refresh_flags()
+            self._laptop_values = laptop_values
         self._internet.on_status(status)
         self._poll_presence()
 

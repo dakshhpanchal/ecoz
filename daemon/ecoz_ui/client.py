@@ -67,6 +67,14 @@ def sms(request_body):
     return reply if code == 200 else {"ok": False, "error": reply.get("error", "The service refused that.")}
 
 
+def set_phone_setting(setting_id, on):
+    """Change a setting kept on the phone (or one both sides keep). Returns the service's status word."""
+    code, reply = request("POST", "/v1/settings/phone", {"id": setting_id, "on": bool(on)}, timeout=5)
+    if code != 200:
+        return reply.get("error", "The service refused that.")
+    return reply.get("status", "")
+
+
 def run_async(work, done):
     """Run work() on a thread, then done(result) on the GTK thread. An exception becomes the result."""
     from gi.repository import GLib
