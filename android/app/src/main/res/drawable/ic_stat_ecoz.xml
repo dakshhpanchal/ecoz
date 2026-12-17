@@ -4,8 +4,10 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <!-- ecoz the cat's head, eyes and nose cut out; status-bar icons must be single-colour -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M4,11.2 L4.5,3 L9.7,6.8 Q12,6.2 14.3,6.8 L19.5,3 L20,11.2 C20.6,16.6 16.8,20.8 12,20.8 C7.2,20.8 3.4,16.6 4,11.2 Z M7.199999999999999,12.8 a1.4,1.8 0 1,0 2.8,0 a1.4,1.8 0 1,0 -2.8,0 Z M14.0,12.8 a1.4,1.8 0 1,0 2.8,0 a1.4,1.8 0 1,0 -2.8,0 Z M10.8,15.6 L13.2,15.6 L12,17 Z" />
+    <group android:translateY="0.10">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M4,11.2 L4.5,3 L9.7,6.8 Q12,6.2 14.3,6.8 L19.5,3 L20,11.2 C20.6,16.6 16.8,20.8 12,20.8 C7.2,20.8 3.4,16.6 4,11.2 Z M7.199999999999999,12.8 a1.4,1.8 0 1,0 2.8,0 a1.4,1.8 0 1,0 -2.8,0 Z M14.0,12.8 a1.4,1.8 0 1,0 2.8,0 a1.4,1.8 0 1,0 -2.8,0 Z M10.8,15.6 L13.2,15.6 L12,17 Z" />
+    </group>
 </vector>

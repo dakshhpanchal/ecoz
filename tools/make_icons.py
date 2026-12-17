@@ -4,7 +4,7 @@
     python3 -I tools/make_icons.py
 
 Writes integrations/icons/ecoz.svg and ecoz-symbolic.svg, and the phone's launcher, themed,
-status-bar and notification icons. Raise versionCode in android/app/build.gradle.kts after
+and status-bar icons. (Notifications show the app icon, so they need no picture of their own.) Raise versionCode in android/app/build.gradle.kts after
 changing them: Android caches notification app icons by version.
 """
 from pathlib import Path
@@ -55,7 +55,7 @@ def svg_full():
 
 def svg_symbolic():
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
-  <path fill="#2e3436" fill-rule="evenodd" d="{HEAD} {HOLES}"/>
+  <path fill="#2e3436" fill-rule="evenodd" transform="translate(0,{12 - CAT_CY:.2f})" d="{HEAD} {HOLES}"/>
 </svg>
 '''
 
@@ -67,10 +67,12 @@ def android_stat():
     android:viewportWidth="24"
     android:viewportHeight="24">
     <!-- ecoz the cat's head, eyes and nose cut out; status-bar icons must be single-colour -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="{HEAD} {HOLES}" />
+    <group android:translateY="{12 - CAT_CY:.2f}">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="{HEAD} {HOLES}" />
+    </group>
 </vector>
 '''
 
@@ -122,40 +124,17 @@ def android_monochrome():
 '''
 
 
-def android_notification():
-    """The picture beside each phone notification: the cat on a coral circle."""
-    paths = "\n".join(f'''        <path
-            android:fillColor="{c}"
-            android:pathData="{d}" />''' for d, c in colour_layers())
-    return f'''<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="64dp"
-    android:height="64dp"
-    android:viewportWidth="32"
-    android:viewportHeight="32">
-    <!-- ecoz the cat on a coral circle, shown beside each ecoz notification -->
-    <path
-        android:fillColor="{CORAL}"
-        android:pathData="M16,0 a16,16 0 1,0 0.001,0 Z" />
-    <group
-        android:scaleX="1.05"
-        android:scaleY="1.05"
-        android:translateX="{place(32, 1.05)[0]}"
-        android:translateY="{place(32, 1.05)[1]}">
-{paths}
-        <path
-            android:strokeColor="{SLATE}"
-            android:strokeWidth="0.45"
-            android:strokeLineCap="round"
-            android:pathData="{MOUTH}" />
-    </group>
-</vector>
-'''
-
-
 res = REPO / "android/app/src/main/res"
 (REPO / "integrations/icons/ecoz.svg").write_text(svg_full())
 (REPO / "integrations/icons/ecoz-symbolic.svg").write_text(svg_symbolic())
 (res / "drawable/ic_stat_ecoz.xml").write_text(android_stat())
 (res / "drawable/ic_launcher_foreground.xml").write_text(android_foreground())
 (res / "drawable/ic_launcher_monochrome.xml").write_text(android_monochrome())
-(res / "drawable/ic_notification_cat.xml").write_text(android_notification())
+
+# the browser extension's PNGs, rendered from the app icon
+import gi  # noqa: E402
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import GdkPixbuf  # noqa: E402
+for size in (16, 32, 48, 128):
+    GdkPixbuf.Pixbuf.new_from_file_at_size(str(REPO / "integrations/icons/ecoz.svg"), size, size).savev(
+        str(REPO / f"integrations/browser/extension/icons/ecoz-{size}.png"), "png", [], [])

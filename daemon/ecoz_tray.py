@@ -138,6 +138,9 @@ _SHAPES = [("e", _SLATE, 50, 88, 28, 26), ("e", _CREAM, 50, 92, 15, 18),
 _PIXMAP = []
 
 
+_MIDDLE_Y = (14 + 115) / 2  # the cat in its 100 x 124 frame runs from the ear tips (14) to the paws (115)
+
+
 def _inside(shape, x, y):
     if shape[0] == "e":
         _, _, cx, cy, rx, ry = shape
@@ -155,12 +158,13 @@ def ecoz_pixmap(size=32):
         return _PIXMAP[0]
     scale, data = 124.0 / size, bytearray()
     offset = (size * scale - 100) / 2
+    rise = _MIDDLE_Y - 62  # the drawing's middle onto the square's middle
     for py in range(size):
         for px in range(size):
             hits = {}
             for sy in (0.25, 0.75):
                 for sx in (0.25, 0.75):
-                    x, y = (px + sx) * scale - offset, (py + sy) * scale
+                    x, y = (px + sx) * scale - offset, (py + sy) * scale + rise
                     top = None
                     for shape in _SHAPES:
                         if _inside(shape, x, y):
