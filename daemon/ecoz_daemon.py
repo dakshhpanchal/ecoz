@@ -1828,12 +1828,34 @@ FEATURE_POSTS = {
     "/v1/was-that-you": lambda msg: MOMENT_FEATURES["was_that_you"].answer(msg),
 }
 
+import ecoz_sync  # noqa: E402  (every on/off setting, kept in step with the phone)
+SETTINGS = ecoz_sync.SettingsSync(CONF, publish=lambda event, queue_offline=True: HUB.publish(event, queue_offline),
+                                  token=lambda: TOKEN_FILE.read_text().strip() if TOKEN_FILE.exists() else "",
+                                  notify=notify, changed=ecoz_statusbar.FEED.changed, check_now=False)
+FEATURE_POSTS["/v1/settings"] = SETTINGS.phone_sync
+FEATURE_POSTS["/v1/settings/set"] = SETTINGS.phone_set
+LOOP_HOOKS.append(lambda context: ecoz_sync.watch(SETTINGS, context))
+STATUS_HOOKS["settings"] = SETTINGS.status
+
+
+def _set_phone_setting(request):
+    """The laptop's app changes a phone (or shared) setting: {"id", "on"} -> {"status"}."""
+    try:
+        length = int(request.headers.get("Content-Length", "0"))
+        msg = json.loads(request.rfile.read(length)) if 0 < length <= MAX_BODY else None
+        status = SETTINGS.set_phone(str(msg["id"]), bool(msg["on"]))
+    except (ValueError, KeyError, TypeError):
+        return request._json(400, {"ok": False, "error": "bad request"})
+    return request._json(200, {"ok": True, "status": status})
+
+
 import ecoz_relay  # noqa: E402  (asking the phone for its photos and call log)
 RELAY = ecoz_relay.Relay(HUB.publish, CACHE.parent / "from-phone")
 FEATURE_REQUESTS.update({"/v1/ask/response": RELAY.handle_answer, "/v1/ask/upload": RELAY.handle_upload})
 import ecoz_photos  # noqa: E402
 PHOTOS = ecoz_photos.Photos(CONF, RELAY, PHONE_NOTIFICATIONS._call, lambda png: clip_images().from_phone(png), notify)
 FEATURE_REQUESTS["/v1/photos"] = ecoz_relay.local_only(PHOTOS.handle)
+FEATURE_REQUESTS["/v1/settings/phone"] = ecoz_relay.local_only(_set_phone_setting)
 FEATURE_POSTS["/v1/photos/new"] = PHOTOS.phone_new
 NOTIFICATION_HOOKS.append(PHOTOS)
 STATUS_HOOKS["photos_version"] = lambda: PHOTOS.version
@@ -1953,6 +1975,8 @@ def forget_phone():
     os.chmod(TOKEN_FILE, 0o600)
     for leftover in (PAIRED_FLAG, CONF / "unlock-key.der", CONF / "unlock-on"):
         leftover.unlink(missing_ok=True)
+    import ecoz_sync
+    ecoz_sync.SettingsSync(CONF).forget()  # the next phone starts fresh and takes this laptop's settings
     return restart_service()
 
 
