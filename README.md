@@ -141,8 +141,9 @@ when the phone is away, perks up on a call or a low battery, and cheers when a f
 ## On or off out of the box
 
 Anything that watches where you are, changes what the laptop does on its own, or reads more of your
-phone starts **off**. Turn things on in the app's **Settings** (laptop) or the ecoz app (phone).
-Some features need a switch on **both** sides: the table says which.
+phone starts **off**. Turn things on in the app's **Settings** (laptop) or the ecoz app (phone):
+either one shows and changes every setting, and a feature that needs both devices has one switch,
+kept the same on each. [How settings stay in step](#settings-on-both-devices)
 
 <table>
 <tr><th width="50%">✅ On from the start</th><th width="50%">⬜ Off until you turn it on</th></tr>
@@ -292,8 +293,7 @@ connected, both batteries and a **Ring** button. Pages: **Home**, **Texts**, **N
 - The **numbers on Home** (desk time, files, texts, to-dos, streak) stay on the laptop in
   `~/.config/ecoz/stats.json`.
 
-Settings holds the laptop's switches; the phone's live in the phone app, and the laptop tells you
-when a feature needs one of them. Closing the window quits the app (about 55–60 MB while open);
+Closing the window quits the app (about 55–60 MB while open);
 everything in the background keeps working.
 
 ### The tray icon
@@ -378,6 +378,25 @@ argument shows whether it's on.
 </details>
 
 ---
+
+### Settings on both devices
+
+Every setting shows up on both the laptop and the phone, in the same six sections.
+
+- **Shared features** (calls, clipboard, desk mode, proximity, the hotspot…) have one switch. Flip it
+  on either device and the other follows.
+- **The phone's own settings** appear on the laptop under **On your phone**, and the laptop's under
+  **On your laptop** in the phone app. A change is sent straight away, so these work while the two
+  are connected.
+- **When the two disagree.** A change made while they were apart is settled by whichever is newer. The
+  very first time, a setting stays on only if it was on on both. A reinstalled or re-paired device
+  takes the settings of the one that kept them.
+- **Permissions stay on the phone.** Turning on something that needs Android's permission (texts,
+  calls, notifications, Bluetooth) from the laptop sends a notification to the phone. Tap it to finish.
+- **Security only tightens from afar.** The phone can turn on auto-lock, suspend when you leave, or
+  asking before files arrive, but only the laptop can turn them off, and the same the other way round.
+
+The list of settings is [`shared/settings.json`](shared/settings.json); both apps read it.
 
 ## Privacy and security
 
