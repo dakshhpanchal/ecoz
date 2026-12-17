@@ -36,6 +36,20 @@ class TestTimezone(unittest.TestCase):
         for bad in ("../etc/passwd", "Europe/../../x", "Mars/Olympus", "", None, "Europe/Berlin; rm", "/UTC"):
             self.assertFalse(tz.valid(bad, self.zoneinfo), bad)
 
+    def test_old_names_from_android_follow_tzdata_links(self):
+        # Android says Asia/Calcutta; distributions without tzdata-legacy only ship Asia/Kolkata
+        (self.zoneinfo / "Asia").mkdir()
+        (self.zoneinfo / "Asia" / "Kolkata").write_bytes(b"TZif")
+        (self.zoneinfo / "tzdata.zi").write_text("Z Asia/Kolkata 5:30 - IST\nL Asia/Kolkata Asia/Calcutta\n")
+        self.assertEqual(tz.canonical("Asia/Calcutta", self.zoneinfo), "Asia/Kolkata")
+        self.assertEqual(tz.canonical("Europe/Berlin", self.zoneinfo), "Europe/Berlin")
+        self.assertEqual(tz.canonical("Mars/Olympus", self.zoneinfo), "Mars/Olympus")
+        self.assertEqual(self.zone.phone_post({"tz": "Asia/Calcutta"}), {"enabled": False})
+        (self.conf / tz.FLAG).touch()
+        (self.conf / tz.FLAG_AUTO).touch()
+        self.zone.phone_post({"tz": "Asia/Calcutta"})
+        self.assertEqual(self.set, ["Asia/Kolkata"])
+
     def test_off_by_default(self):
         self.assertEqual(self.zone.phone_post({"tz": "Europe/Berlin"}), {"enabled": False})
         self.assertEqual(self.asked, [])

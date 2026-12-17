@@ -32,6 +32,24 @@ def valid(tz, zoneinfo=ZONEINFO):
         return False
 
 
+def canonical(tz, zoneinfo=ZONEINFO):
+    """The installed name for tz. Android still reports old names (Asia/Calcutta), and distributions
+    that split out tzdata-legacy no longer ship them as files, so follow tzdata.zi's links
+    ("L Asia/Kolkata Asia/Calcutta"). Returns tz unchanged when there is nothing to follow."""
+    if not isinstance(tz, str) or valid(tz, zoneinfo):
+        return tz
+    try:
+        with open(zoneinfo / "tzdata.zi", encoding="ascii", errors="replace") as links:
+            for line in links:
+                if line.startswith("L "):
+                    parts = line.split()
+                    if len(parts) == 3 and parts[2] == tz:
+                        return parts[1]
+    except OSError:
+        pass
+    return tz
+
+
 def _bus():
     import gi
     gi.require_version("Gio", "2.0")
@@ -73,7 +91,7 @@ class TravelZone:
 
     def phone_post(self, msg):
         """/v1/timezone: {"tz": "Europe/Berlin"}."""
-        tz = msg.get("tz")
+        tz = canonical(msg.get("tz"), self._zoneinfo)
         if not valid(tz, self._zoneinfo):
             raise ValueError("bad time zone")
         if self.enabled():
