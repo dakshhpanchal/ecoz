@@ -7,17 +7,32 @@ from pathlib import Path
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from . import client
-from .common import Page, ago, escape, flag_row, human_size
+from .common import CONF, Page, ago, escape, flag_row, human_size
 
 STATES = {"waiting": "Waiting for the phone", "receiving": "Receiving…", "done": "Done",
           "failed": "Failed", "declined": "Declined"}
 
 
+RECEIVE_DIR_FILE = CONF / "receive-dir"  # the folder the user chose; absent = Downloads/phone
+
+
+def chosen_receive_dir():
+    """The folder the user picked, or None (same rule as the service's receive_dir)."""
+    try:
+        chosen = RECEIVE_DIR_FILE.read_text().strip()
+    except OSError:
+        return None
+    path = Path(chosen).expanduser() if chosen else None
+    return path if path and path.is_absolute() else None
+
+
 def receive_dir():
-    """Where files from the phone land (the service's choice): Downloads/phone."""
+    """Where files from the phone land: the user's choice, else Downloads/phone (as the service decides)."""
     override = os.environ.get("ECOZ_RECEIVE_DIR")
     if override:
         return Path(override)
+    if chosen_receive_dir():
+        return chosen_receive_dir()
     try:
         found = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True, timeout=3).stdout.strip()
     except (OSError, subprocess.SubprocessError):
@@ -68,7 +83,16 @@ class FilesPage(Page):
                                  "A notification with Accept and Decline appears before anything is saved.",
                                  "confirm-incoming-off", on_when_present=False)
         received.add(self._confirm)
-        open_row = Adw.ActionRow(title="Received files", subtitle=escape(str(receive_dir())), activatable=True)
+        self._open_row = open_row = Adw.ActionRow(title="Received files", subtitle=escape(str(receive_dir())),
+                                                  activatable=True)
+        self._reset_folder = Gtk.Button(label="Reset", valign=Gtk.Align.CENTER, css_classes=["flat"],
+                                        tooltip_text="Save in Downloads/phone again",
+                                        visible=chosen_receive_dir() is not None)
+        self._reset_folder.connect("clicked", self._folder_reset)
+        change = Gtk.Button(label="Change…", valign=Gtk.Align.CENTER, tooltip_text="Choose where files are saved")
+        change.connect("clicked", self._folder_choose)
+        open_row.add_suffix(self._reset_folder)
+        open_row.add_suffix(change)
         open_row.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
         open_row.connect("activated", self._open_received)
         received.add(open_row)
@@ -94,6 +118,7 @@ class FilesPage(Page):
 
     def shown(self):
         self._confirm.refresh()
+        self._folder_changed()  # `ecoz folder` may have changed it
 
     # ---- sending -------------------------------------------------------------------
     def _dropped(self, _target, value, _x, _y):
@@ -133,6 +158,29 @@ class FilesPage(Page):
             self.window.refresh_status()
 
         client.run_async(lambda: client.push("files", json.dumps(files), timeout=10), done)
+
+    def _folder_choose(self, _button):
+        dialog = Gtk.FileDialog(title="Save files from the phone in")
+        dialog.set_initial_folder(Gio.File.new_for_path(str(receive_dir())) if receive_dir().is_dir() else None)
+
+        def done(dlg, result):
+            try:
+                folder = dlg.select_folder_finish(result)
+            except GLib.Error:
+                return  # cancelled
+            CONF.mkdir(parents=True, exist_ok=True)
+            RECEIVE_DIR_FILE.write_text(folder.get_path())
+            self._folder_changed()
+
+        dialog.select_folder(self.window, None, done)
+
+    def _folder_reset(self, _button):
+        RECEIVE_DIR_FILE.unlink(missing_ok=True)
+        self._folder_changed()
+
+    def _folder_changed(self):
+        self._open_row.set_subtitle(escape(str(receive_dir())))
+        self._reset_folder.set_visible(chosen_receive_dir() is not None)
 
     def _open_received(self, _row):
         folder = receive_dir()

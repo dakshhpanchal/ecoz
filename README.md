@@ -30,7 +30,7 @@ away.
 | **Texts**  | Read and answer your phone's SMS conversations from the laptop. |
 | **Notifications** | Phone notifications appear on the laptop with the sender's photo and their buttons. Reply right from the notification, or from the app's Notifications tab. Dismiss one on the phone and it disappears here too. |
 | **Notes and to-do lists** | Kept on both devices and editable on either, even when they're apart. They sync as soon as the phone connects. If the same note changed on both, you get both versions: nothing is ever lost. On the laptop they are plain Markdown files in `~/Notes/ecoz`, so any editor works too. |
-| **Files** | Drag files onto the app, right-click **Send to Phone** in Dolphin or Files, or use the phone's Share sheet. Each side asks before saving (you can turn that off). Fast: tens of MB/s on a good Wi-Fi link. |
+| **Files** | Drag files onto the app, right-click **Send to Phone** in Dolphin or Files, or use the phone's Share sheet. Each side asks before saving (you can turn that off). Big files show a progress window, and the notification at the end has **Open** and **Show in Folder**. Choose the save folder on the app's Files page. Fast: tens of MB/s on a good Wi-Fi link. |
 | **Clipboard** | Copy on the laptop, paste on the phone: text and images (up to 10 MB). Getting the phone's clipboard takes one tap on the phone, because Android doesn't let apps read it in the background; to put a picture on the laptop's clipboard, use Share → **Copy to laptop**. |
 | **Login codes** | A one-time code that reaches your phone by text or notification pops up on the laptop with a **Copy code** button, or goes straight to the clipboard if you like. It stays out of clipboard history and is cleared after a minute. Off by default: see [Login codes](docs/login-codes.md). |
 | **Calls** | See who's calling, answer, decline or hang up from the laptop, and dial a number. The Calls page lists your recent calls with contact names, each with **Call back** and **Text** buttons; the list is fetched when you open the page and never stored on the laptop. Pair the phone over Bluetooth once to hear calls through the laptop. Music and videos playing on the laptop pause while the phone rings and resume when the call ends. |
@@ -209,6 +209,7 @@ Everything is also a command, handy for keyboard shortcuts and scripts:
 | `ecoz sync [on\|off]` | Automatic clipboard sharing |
 | `ecoz images [on\|off]` | Share copied images too |
 | `ecoz confirm [on\|off]` | Ask before accepting files from the phone |
+| `ecoz folder [path\|reset]` | Show or choose where files from the phone are saved |
 | `ecoz codes [on\|off]` | Copy login codes from the phone without asking |
 | `ecoz proximity [on\|off]` | Listen for the phone's Bluetooth beacon |
 | `ecoz presence` | How near the phone is, with signal strength |
