@@ -115,11 +115,27 @@ class SettingsSync:
                 self._set_mine(i, False, at=self._state["laptop"][i]["at"])
                 changed[i] = {"on": False, "at": self._state["laptop"][i]["at"]}
                 asks.append(i)
-        self._publish({"type": "settings", "value": json.dumps({"values": changed})})
+        self._send_shared(changed)
         for i in asks:
             self.ask_phone(i, True)
         self._changed()
         return list(changed)
+
+    def _send_shared(self, values):
+        """Send changed laptop values. A shared one the phone received is now the phone's too: it takes a
+        newer change, and answers with a sync if its own was newer still."""
+        status = self._publish({"type": "settings", "value": json.dumps({"values": values})})
+        if status == "delivered":
+            with self._lock:
+                for i, v in values.items():
+                    theirs = self._state["phone"].get(i, {"on": False, "at": 0.0})
+                    if self.settings[i]["kind"] != "both" or v["at"] < theirs["at"]:
+                        continue  # not theirs, or theirs is newer (the phone will say so)
+                    if v["on"] and self.settings[i].get("tap") and not theirs["on"]:
+                        continue  # never switched on from afar
+                    self._state["phone"][i] = dict(v)
+                self._save()
+        return status
 
     def _set_mine(self, setting_id, on, at):
         """Write a flag file and its snapshot together, so check() doesn't take it for a new change."""
@@ -166,6 +182,7 @@ class SettingsSync:
                     settled = {"on": False, "at": settled["at"]}  # the phone must do its part by hand
                 if settled["on"] != ours["on"] or settled["at"] != ours["at"]:
                     writes[i] = settled
+                self._state["phone"][i] = dict(settled)  # the phone takes the settled value from the reply
             self._state["pairing"] = pairing_id(self._token())
             self._save()
         for i, settled in writes.items():
@@ -198,7 +215,7 @@ class SettingsSync:
             if on and s.get("tap") and not self.phone_values().get(setting_id, False):
                 return self.ask_phone(setting_id, True)
             self._set_mine(setting_id, bool(on), self._now())
-            status = self._publish({"type": "settings", "value": json.dumps({"values": {setting_id: self.values()[setting_id]}})})
+            status = self._send_shared({setting_id: self.values()[setting_id]})
             self._changed()
             return status
         if on and s.get("tap"):

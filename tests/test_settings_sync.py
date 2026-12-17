@@ -132,6 +132,14 @@ class TestMerge(Base):
         self.assertFalse(v["live"]["on"])
         self.assertFalse(v["calls"]["on"])
         self.assertTrue(self.flag("calls-off"))
+        # the phone takes the settled values from the reply, so the laptop counts them as the phone's
+        self.assertEqual(self.sync.phone_values()["live"], False)
+
+    def test_a_change_the_phone_received_is_the_phones_too(self):
+        self.sync.phone_sync({"fresh": True, "values": {"clipboard": {"on": True, "at": 0}}})
+        (self.conf / "clipboard-sync-off").touch()
+        self.sync.check()                               # delivered: the phone takes the newer value
+        self.assertFalse(self.sync.phone_values()["clipboard"])
 
     def test_newest_change_wins_afterwards(self):
         self.sync.phone_sync({"fresh": True, "values": {"desk": {"on": True, "at": 0}}})
