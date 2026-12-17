@@ -1,9 +1,9 @@
 <resources>
-    <style name="Theme.Ecoz" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Penger" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <style name="Theme.Ecoz.Share" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Penger.Share" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>

@@ -9,9 +9,15 @@
     <!-- a prerequisite Android requires for the connectedDevice service type -->
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Using the laptop's internet: notice the phone has none, and suggest the laptop's private hotspot -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <!-- Proximity: a Bluetooth beacon the laptop recognises. No location is derived from it. -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <!-- "Remember where I last saw it": the last known rough location, read once, only when switched on (off by default) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <!-- Texts on the laptop: only used after the user switches it on and allows each permission. -->
     <uses-permission android:name="android.permission.READ_SMS" />
@@ -22,14 +28,36 @@
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Recent photos on the laptop: only used after the user switches it on. "Select photos" access is enough. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- Timers from the laptop: handed to the Clock app. A normal permission, granted at install. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SET_TIMER" />
+        </intent>
+    </queries>
+    <!-- Saving a Wi-Fi network the laptop shared, as a suggestion on Android 10 -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- Do Not Disturb with the laptop: only used once the user allows it in Android's settings. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- The laptop as a companion device: kept out of battery optimisation, woken when the laptop is back.
+         All normal permissions; they take effect only once the user picks the laptop in Android's picker. -->
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_RUN_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_USE_DATA_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
 
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Ecoz">
+        android:theme="@style/Theme.Penger">
 
         <activity
             android:name=".MainActivity"
@@ -39,6 +67,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Notes and to-do lists, synced with the laptop -->
+        <activity
+            android:name=".NotesActivity"
+            android:exported="false"
+            android:label="Notes"
+            android:windowSoftInputMode="adjustResize" />
 
         <service
             android:name=".ListenerService"
@@ -56,12 +91,41 @@
             </intent-filter>
         </service>
 
-        <!-- The Quick Settings tile: tap to turn ecoz on or off -->
+        <!-- The Quick Settings tile: tap to turn penger on or off -->
         <service
-            android:name=".EcozTileService"
+            android:name=".PengerTileService"
             android:exported="true"
-            android:icon="@drawable/ic_stat_ecoz"
+            android:icon="@drawable/ic_stat_penger"
             android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Quick Settings tile: ring the laptop (find my laptop) -->
+        <service
+            android:name=".RingLaptopTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_penger"
+            android:label="Ring laptop"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Buttons on the laptop's media notification -->
+        <receiver
+            android:name=".MediaRemote$Buttons"
+            android:exported="false" />
+
+        <!-- Quick Settings tile: run a command the laptop offers (lock, suspend, mute, your own) -->
+        <service
+            android:name=".LaptopCommandsTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_penger"
+            android:label="Laptop commands"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -77,13 +141,98 @@
             </intent-filter>
         </receiver>
 
+        <!-- Told by Android when the companion laptop appears or leaves (Android 12+) -->
+        <service
+            android:name=".PengerCompanionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
+            <intent-filter>
+                <action android:name="android.companion.CompanionDeviceService" />
+            </intent-filter>
+        </service>
+
+        <!-- "Was that you?": the Lock it now / It was me buttons -->
+        <receiver
+            android:name=".WasThatYouReceiver"
+            android:exported="false" />
+
+        <!-- "Laptop left behind": woken by Android's background Bluetooth scan when the laptop's beacon comes or goes -->
+        <receiver
+            android:name=".LeftBehindReceiver"
+            android:exported="false" />
+
+        <!-- Travel time zone: tells the laptop when the phone's time zone changes -->
+        <receiver
+            android:name=".TimeZoneReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Opened from a notification button: reads the clipboard while focused, then closes -->
         <activity
             android:name=".ClipboardSendActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:theme="@style/Theme.Ecoz.Share" />
+            android:theme="@style/Theme.Penger.Share" />
+
+        <!-- Opened from the "Wi-Fi from laptop" notification: starts Android's "Save network?" sheet -->
+        <activity
+            android:name=".WifiAddActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="false"
+            android:theme="@style/Theme.Penger.Share" />
+
+        <!-- Share sheet target for images: "Copy to laptop" puts it on the laptop's clipboard -->
+        <activity
+            android:name=".CopyToLaptopActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/copy_label"
+            android:noHistory="true"
+            android:theme="@style/Theme.Penger.Share">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Opens the camera app when the laptop asks for a photo or a scan -->
+        <activity
+            android:name=".CameraActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Penger.Share" />
+
+        <!-- Hands images from the laptop's clipboard to the app that pastes them -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="app.penger.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Share sheet target: "At my desk" adds the text to the Inbox list as an @desk to-do -->
+        <activity
+            android:name=".DeskInboxActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="At my desk"
+            android:noHistory="true"
+            android:theme="@style/Theme.Penger.Share">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
 
         <!-- Share sheet target: "Send to laptop" -->
         <activity
@@ -92,7 +241,7 @@
             android:excludeFromRecents="true"
             android:label="@string/share_label"
             android:noHistory="true"
-            android:theme="@style/Theme.Ecoz.Share">
+            android:theme="@style/Theme.Penger.Share">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />

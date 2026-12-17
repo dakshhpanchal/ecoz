@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What FileProvider may hand out: images from the laptop's clipboard, and the camera app's shot for the laptop -->
+<paths>
+    <cache-path name="clipboard" path="clipboard/" />
+    <cache-path name="camera" path="camera/" />
+</paths>

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Penger
+Comment=Your phone on your laptop: texts, files, clipboard, calls and settings
+Exec=@HOME@/.local/bin/penger app
+Icon=smartphone
+Terminal=false
+Categories=Utility;
+StartupNotify=false

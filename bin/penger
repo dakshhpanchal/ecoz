@@ -1,0 +1,4 @@
+#!/bin/sh
+# penger command: send | pair | serve | settings | sms | tray | etc.
+# Resolves its own location so a symlink works.
+exec python3 -I "$(dirname "$(readlink -f "$0")")/../daemon/penger_daemon.py" "$@"

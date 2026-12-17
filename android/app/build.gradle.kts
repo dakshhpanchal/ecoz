@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "app.ecoz"
+    namespace = "app.penger"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.ecoz"
+        applicationId = "app.penger"
         minSdk = 29
         targetSdk = 37
         versionCode = 1

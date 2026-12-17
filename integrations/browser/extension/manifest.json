@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Penger",
+  "version": "1.0",
+  "description": "Send tabs, links and text to your phone, and open the links your phone sent, through the Penger service on this laptop.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vXdz6Pq9zMU3iKDTz+aFcAWITFje8cNA73WgEIAzh4/9VhXi/FlmayxRcTQto5CyJV2Fb4kCqF4Rbid678sGmKXSd4K6Mozw+AVQLUBln89UDOA8pcLcK5fVABBm4jGiaprVVlEeOUpTpOtrA0V+meKJ1DWSDKNR2rEzRyL+/O11cDiSjNTy8pxipXjKZxngvGHdL9CPWCW6xhhBki7CTsoUU8dCphrNIgECUnWUvgHJ2BIdySJRjrDsYm+Y+2nbt2gw6X7ejZNzpe2JCEd9VlIveaGkCN9uqFPeTg5tIRLrZ4v3jZAsrMvfwxwv692+Vk35hbsoXB42cdcMOgEmQIDAQAB",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "penger@penger.app",
+      "strict_min_version": "121.0"
+    }
+  },
+  "permissions": ["tabs", "contextMenus", "nativeMessaging"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "Penger",
+    "default_popup": "popup.html"
+  }
+}

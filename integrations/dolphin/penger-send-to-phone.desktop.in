@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+MimeType=all/allfiles;
+Actions=sendToPhone;
+X-KDE-Priority=TopLevel
+
+[Desktop Action sendToPhone]
+Name=Send to Phone
+Icon=phone-symbolic
+Exec=@HOME@/.local/bin/penger send-file %F

@@ -1,280 +1,319 @@
 <p align="center">
-  <img src="docs/img/banner.png" alt="ecoz: your Linux laptop and Android phone, working as one" width="100%">
+  <img src="docs/img/penger-mascot.png" alt="Penger the penguin in six moods: idle, waving, asleep, cheering, alert and busy" width="560">
 </p>
+
+# Penger
+
+**Your Android phone and your Linux laptop, working as one.** Texts, notifications, files, the
+clipboard, calls, notes and to-do lists, plus locking and unlocking the laptop as you walk away and
+come back. Everything travels directly between your two devices over your own Wi-Fi: no account, no
+cloud, no server in between.
+
+Works on **KDE Plasma** and **GNOME**, on Wayland and X11, with **Android 10 or newer**.
 
 <p align="center">
-  <a href="https://github.com/dakshhpanchal/ecoz/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/dakshhpanchal/ecoz?color=ffb4ab&labelColor=1a1110&style=flat"></a> <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/dakshhpanchal/ecoz?color=ffb4ab&labelColor=1a1110&style=flat"></a> <a href="#requirements"><img alt="Linux" src="https://img.shields.io/badge/Linux-GNOME-ffb4ab?labelColor=1a1110&style=flat&logo=linux&logoColor=white"></a> <a href="#requirements"><img alt="Android" src="https://img.shields.io/badge/Android-10%2B-ffb4ab?labelColor=1a1110&style=flat&logo=android&logoColor=white"></a> <a href="https://github.com/dakshhpanchal/ecoz/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/dakshhpanchal/ecoz?color=ffb4ab&labelColor=1a1110&style=flat"></a>
+  <img src="docs/img/app-home.png" alt="The Penger app's Home page: Penger, both batteries, quick actions, now playing, latest notifications, to-dos and today's numbers" width="560">
 </p>
+
+---
+
+## What it does
+
+Most of Penger works in the background with no window open. The **Penger app** is there for when you
+sit down to do something with your phone, and the **tray icon** puts the everyday actions one click
+away.
+
+| | |
+|---|---|
+| **Home** | The app opens on Home: **Penger** the penguin, who waves when the phone connects, sleeps when it's away, looks alert on a call or a low battery and cheers when a file lands. Under him: both batteries, quick actions (send the clipboard, ring, take a photo, scan a page, a timer), what's playing, your latest phone notifications, your `@desk` to-dos and today's numbers (time at your desk, files moved, texts and replies, to-dos done, a day streak). The phone app has the same Home. |
+| **Command palette** | **Ctrl+K** in the app: type to jump to a page, run a quick action or flip any setting. |
+| **Texts**  | Read and answer your phone's SMS conversations from the laptop. |
+| **Notifications** | Phone notifications appear on the laptop with the sender's photo and their buttons. Reply right from the notification, or from the app's Notifications tab. Dismiss one on the phone and it disappears here too. |
+| **Notes and to-do lists** | Kept on both devices and editable on either, even when they're apart. They sync as soon as the phone connects. If the same note changed on both, you get both versions: nothing is ever lost. On the laptop they are plain Markdown files in `~/Notes/Penger`, so any editor works too. |
+| **Files** | Drag files onto the app, right-click **Send to Phone** in Dolphin or Files, or use the phone's Share sheet. Each side asks before saving (you can turn that off). Fast: tens of MB/s on a good Wi-Fi link. |
+| **Clipboard** | Copy on the laptop, paste on the phone: text and images (up to 10 MB). Getting the phone's clipboard takes one tap on the phone, because Android doesn't let apps read it in the background; to put a picture on the laptop's clipboard, use Share → **Copy to laptop**. |
+| **Login codes** | A one-time code that reaches your phone by text or notification pops up on the laptop with a **Copy code** button, or goes straight to the clipboard if you like. It stays out of clipboard history and is cleared after a minute. Off by default: see [Login codes](docs/login-codes.md). |
+| **Calls** | See who's calling, answer, decline or hang up from the laptop, and dial a number. The Calls page lists your recent calls with contact names, each with **Call back** and **Text** buttons; the list is fetched when you open the page and never stored on the laptop. Pair the phone over Bluetooth once to hear calls through the laptop. Music and videos playing on the laptop pause while the phone rings and resume when the call ends. |
+| **Recent photos** | The app's Photos page shows the phone's newest photos and screenshots. Click one for the full photo, then copy it, save it or drag it out. A new screenshot offers **Copy screenshot**. Off by default: see [Photos](docs/photos.md). |
+| **Phone camera** | **Take Photo** or **Scan Document** on the laptop (or `penger photo` / `penger scan`) opens the phone's camera with one tap; the picture lands on the laptop's clipboard and in `~/Pictures/Phone`. Scans are straightened when OpenCV is installed. See [Photos](docs/photos.md#take-a-photo-or-scan-a-page-from-the-laptop). |
+| **Lock and unlock** | The laptop locks when your phone walks away and unlocks when you come back with it, but only if the phone itself is unlocked and proves it with a key kept in its secure hardware. |
+| **Media remote** | What plays on the laptop shows on the phone as a media notification with play, pause, skip and a seek bar. What plays on the phone shows in the laptop's media controls (KDE's and GNOME's media widgets), and the keyboard's media keys work it. Covers travel as small thumbnails, only when the track changes. On by default; the phone's side needs notification access. |
+| **Live activities** | Ongoing phone notifications with a progress bar or a clock (a delivery, a ride, a timer, directions) show on the laptop as one notification that updates in place, and in the app's sidebar and the tray. They go away when they end on the phone. Off by default: see [Live activities](docs/live-activities.md). |
+| **Find my phone** | Ring the phone at full volume, even on silent. |
+| **Find my laptop** | Ring the laptop from the phone app or its **Ring laptop** Quick Settings tile. It plays a loud alarm with the volume turned up for up to a minute; stop it from its notification or from the phone. |
+| **Battery** | Each device shows the other's battery: the app's sidebar and the tray on the laptop, the app and the Penger notification on the phone. The laptop tells you when the phone drops to 15% so you can plug it in, and the phone tells you when the laptop does. An optional reminder to unplug the phone at 80% helps its battery last. |
+| **Wi-Fi passwords** | Send a Wi-Fi network the laptop knows, password included, to the phone. The phone asks before saving it. See [Sharing Wi-Fi](docs/wifi-sharing.md). |
+| **Hotspot** | When the laptop loses internet and your phone is close, the phone offers a one-tap shortcut to its hotspot switch. Android doesn't let apps switch the hotspot on by themselves, so you still flip the switch; the laptop joins the moment it's on. Off by default: see [Connectivity](docs/connectivity.md#the-hotspot-request) to set it up. |
+| **Data saver** | On the phone's hotspot, the laptop marks the connection metered and pauses automatic updates, Flatpak update timers and Syncthing, then resumes them when it leaves. The app and tray show the data used. On by default: see [Connectivity](docs/connectivity.md#data-saver-on-the-phones-hotspot). |
+| **Internet for the phone** | When the phone has no internet and the laptop is online through Ethernet or a second Wi-Fi card, the laptop starts a private hotspot and the phone joins it by itself. The password is worked out on each device from the pairing secret, never sent. Off by default: see [Connectivity](docs/connectivity.md#using-the-laptops-internet-on-the-phone). |
+| **Desk mode** | While your phone is beside the laptop and you're using it, the phone stays quiet (starred contacts' calls and alarms still ring) and its notifications show on the laptop. See [Quiet and focus](docs/focus.md). |
+| **Meeting guard** | While the laptop's camera or microphone is in use, the phone stays quiet, and an incoming call offers **Reply: In a Meeting** on the laptop. Off by default. See [Quiet and focus](docs/focus.md#meetings). |
+| **Places** | Mark Wi-Fi networks Home, Trusted or Public. On a public network the laptop locks sooner when the phone walks away, hides notification content and always asks before accepting files. See [Quiet and focus](docs/focus.md#places). |
+| **Suspend when you stay away** | After the laptop locked because your phone left, it suspends if the phone stays away (15 minutes by default). Off by default: `penger suspend on`. |
+| **Lock your secrets** | When your phone walks away, KeePassXC locks, the SSH agent forgets its keys, gpg-agent forgets its passphrases and the keyring or KWallet locks, even if the screen doesn't. Each is off by default. See [Lock your secrets](docs/lock-secrets.md). |
+| **Laptop commands** | Lock, suspend or mute the laptop from the phone app or a Quick Settings tile, or run your own commands from `commands.toml`. The phone only picks from the laptop's list. See [Laptop commands](docs/phone-commands.md). |
+| **Hooks** | Your own scripts and systemd units run when the phone arrives or leaves, rings, or gets a text or notification; the same moments are D-Bus signals too. See [Hooks](docs/hooks.md). |
+| **Status bar** | `penger status --follow` puts the phone's battery, texts and calls in Waybar or Polybar, updated the moment something changes, without polling. See [Status bar](docs/status-bar.md). |
+| **Do Not Disturb in step** | Switch on Do Not Disturb on either device and the other goes quiet too. See [Quiet and focus](docs/focus.md). |
+| **Was that you?** | When the laptop is unlocked, or a wrong password is typed, while your phone is away from it, the phone asks you, with **Lock it now** and **It was me**. Needs proximity. See [Coming and going](docs/coming-and-going.md). |
+| **Walk and talk** | Get up during a call you hear through the laptop and the call moves back to the phone; sit down again and it comes back. See [Coming and going](docs/coming-and-going.md#walk-and-talk). |
+| **Welcome back** | Come back after a while and one card on the laptop sums up the texts, missed calls and notifications you missed, with **Open Texts** and **Call back**. Optionally one line about what the texts say, from a local Ollama (off by default). See [Coming and going](docs/coming-and-going.md#welcome-back). |
+| **Browser extension** | **Send tab to phone**, **Send all tabs** and right-click **Send link / selection to phone** in Firefox and Chrome-family browsers, plus a list of the links the phone sent here lately. The extension has no network access; a small helper the browser starts on demand talks to Penger. See [Browser extension](docs/browser.md). |
+| **Continue on phone** | Walk away from the laptop and the phone offers the page you had open, or the video you were watching where you left it (a YouTube link with the time). Asked once, when you leave. Off by default: see [Browser extension](docs/browser.md#continue-on-phone-when-you-walk-away). |
+| **Phone files** | Browse a folder you share from the phone as **Phone** in Files or Dolphin, over the existing connection; the phone never listens on the network. Read-only unless you allow changes on both sides. Off by default: see [Phone files](docs/phone-files.md). |
+| **Laptop left behind** | Walk away from the laptop anywhere but Home and the phone says so. The laptop sends a small beacon; the phone's Bluetooth chip watches for it without waking the phone. Off by default: see [Around you](docs/around-you.md). |
+| **Last seen** | Each device remembers when it last saw the other; the laptop also notes the Wi-Fi network and signal, the phone optionally its rough location (off by default). Kept only on the device. See [Around you](docs/around-you.md#last-seen). |
+| **At my desk, on my way out** | To-dos tagged `@desk` pop up on the laptop when you sit down, `@out` ones on the phone when you leave. Share anything to **At my desk** on the phone to add it. See [Around you](docs/around-you.md#at-my-desk-on-my-way-out). |
+| **Travel time zone** | When the phone changes time zone, the laptop asks once and follows. Off by default: see [Around you](docs/around-you.md#travel-time-zone). |
+| **Call notes** | When someone calls, their note in `~/Notes/Penger/People` opens; after the call it gets the date and length. Off by default: see [Around you](docs/around-you.md#call-notes). |
+| **Stand-up nudge** | After a long stretch at the laptop the phone suggests a break, and the reminder clears once you've really walked off with it. Off by default: see [Around you](docs/around-you.md#stand-up-nudge). |
+| **Reading mode** | With the phone right beside the laptop, the screen doesn't dim while you read; walk away and it locks as usual. Off by default: see [Around you](docs/around-you.md#reading-mode). |
 
 <p align="center">
-  <img src="docs/img/demo.gif" alt="Replying to a message from the laptop" width="560"><br>
-  <sub>Replying to a message from the laptop. The reply is sent from the phone.</sub>
+  <img src="docs/img/app-texts.png" alt="Texts: a conversation" width="49%">
+  <img src="docs/img/app-notifications.png" alt="Phone notifications with Reply buttons" width="49%">
+</p>
+<p align="center">
+  <img src="docs/img/app-notes.png" alt="Notes: a to-do list being edited" width="49%">
+  <img src="docs/img/app-files.png" alt="Files: drop files to send them, and recent transfers" width="49%">
+</p>
+<p align="center">
+  <img src="docs/img/app-settings.png" alt="Settings in six sections" width="49%">
+  <img src="docs/img/app-settings-search.png" alt="Settings search narrowing the list as you type" width="49%">
+</p>
+<p align="center">
+  <img src="docs/img/app-palette.png" alt="The Ctrl+K command palette" width="49%">
+  <img src="docs/img/app-home-light.png" alt="Home in the light theme" width="49%">
 </p>
 
-ecoz is a small pair of apps, one for a Linux laptop and one for an Android phone, that makes the two behave like parts of the same machine, the way a Mac and an iPhone do. It runs on your own network, with no server in the middle and no account to make.
+*Phone screenshots are coming soon. The phone app has the same Home, themes and grouped Settings.*
 
-> **Status: early.** I built and tested it on Ubuntu 26.04 (GNOME 50, Wayland) with a Nothing Phone 3a on Android 16. It works well there. Other setups may need fixes, and [issues and pull requests](#contributing) are welcome.
+---
 
-## What you get
+## Install
 
-<table>
-  <tr>
-    <td width="50%" valign="middle"><img src="docs/img/tile-reply.png" alt="The reply window on the laptop"></td>
-    <td width="50%" valign="middle">
-      <h3>Reply from your keyboard</h3>
-      <p>Phone notifications appear on the laptop with the app icon, the sender's photo and the app's own buttons.</p>
-      <p><b>Reply</b> opens a small window, and the reply goes out from your phone. Dismiss a notification on the phone and it disappears here. Tested with WhatsApp and Google Messages.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="middle"><img src="docs/img/tile-files.png" alt="The phone asking whether to accept a file from the laptop"></td>
-    <td width="50%" valign="middle">
-      <h3>Files, with a yes or no first</h3>
-      <p>Send photos, videos or anything else in both directions. Right-click a file in Files and choose <b>Send to Phone</b>, or share from the phone to <b>Send to laptop</b>.</p>
-      <p>Every incoming file shows <b>Accept</b> or <b>Decline</b> before any data moves, and each device has its own switch. A progress window shows it arriving, and the notification at the end has <b>Open</b> and <b>Show in Folder</b>. You choose the save folder in the settings. About 45 to 55 MB/s over a 5 GHz hotspot.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="middle"><img src="docs/img/tile-phone.png" alt="The ecoz Android app"></td>
-    <td width="50%" valign="middle">
-      <h3>A small Android app</h3>
-      <p>Share a link to <b>Send to laptop</b> and it opens in your browser. Text you copy on the laptop lands on the phone's clipboard, and one tap on <b>Send Clipboard</b> sends it back.</p>
-      <p><code>ecoz ring</code> plays an alarm on the phone at full volume, even on silent.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="middle"><img src="docs/img/tile-settings.png" alt="The settings window on the laptop"></td>
-    <td width="50%" valign="middle">
-      <h3>Lock when you leave, unlock when you are back</h3>
-      <p>The phone sends a private Bluetooth beacon. When it is clearly out of range the laptop locks, and never while you are typing.</p>
-      <p>It unlocks only when the phone is close, is itself unlocked, and signs a fresh challenge with a key in its secure hardware. A locked phone cannot unlock the laptop. Both are <b>off</b> until you turn them on.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="middle"><img src="docs/img/tile-sms.png" alt="The texts window on the laptop"></td>
-    <td width="50%" valign="middle">
-      <h3>Your texts, on the laptop</h3>
-      <p>Run <code>ecoz sms</code> to read and answer your phone's text messages in a window, with the conversation list on the left and the thread on the right. Contact names come from the phone.</p>
-      <p>Off until you turn on <b>Texts on the laptop</b> in the app. Plain SMS only: RCS chats cannot be read by any app.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="middle"><img src="docs/img/tile-qs.png" alt="The ecoz Quick Settings tile, off and on"></td>
-    <td width="50%" valign="middle">
-      <h3>A Quick Settings tile, and a hotspot nudge</h3>
-      <p>Add the <b>ecoz</b> tile to the phone's Quick Settings to switch the connection to the laptop off and on without opening the app. Dark is off, light is on.</p>
-      <p>If the laptop loses its internet while the phone is close, the phone offers a one-tap shortcut to its hotspot switch, and the laptop rejoins by itself.</p>
-    </td>
-  </tr>
-</table>
+### What you need
 
-## How it works
-
-1. **Install** the laptop service (one command) and build the Android app.
-2. **Pair** them once with a code. The phone pins the laptop's certificate from then on.
-3. **Turn on** what you want from the app and from the laptop's settings window.
-
-The laptop runs a small HTTPS service and the phone keeps one connection open to it, so the laptop can push things to the phone at any time. If the laptop's address changes, the phone finds it again by itself.
-
-```text
-Phone (Android app)                                               Laptop (Linux service)
-┌───────────────────────────────┐                                 ┌───────────────────────────────┐
-│ links, clipboard, files,      │       <=== pinned TLS ===>      │ HTTPS service                 │
-│ notifications                 │      over Wi-Fi or hotspot      │ pushes events to the phone    │
-├───────────────────────────────┤                                 ├───────────────────────────────┤
-│ Bluetooth beacon              │     ..... Bluetooth LE ....>    │ presence scanner              │
-│ rotates every 30 s            │                                 │ near / mid / away             │
-├───────────────────────────────┤                                 ├───────────────v───────────────┤
-│ hardware key                  │    ... signed challenge ...>    │ auto-lock and unlock          │
-│ works only if phone unlocked  │                                 │ checks distance + signature   │
-└───────────────────────────────┘                                 └───────────────────────────────┘
-```
-
-## Requirements
-
-- **Laptop:** Linux with GNOME. Developed on Ubuntu 26.04 (GNOME 50, Wayland). It needs Python 3, PyGObject, `python3-cryptography` (for unlock), OpenSSL, Avahi and BlueZ.
-- **Phone:** Android 10 or newer. Developed on Android 16.
-- **Network:** both on the same Wi-Fi, or the laptop on the phone's hotspot. Bluetooth is only used for lock and unlock.
-
-## Quick start
-
-### 1. The laptop
+- **Laptop:** Linux with KDE Plasma or GNOME. Python 3, PyGObject, GTK 4, libadwaita 1.5 or newer,
+  OpenSSL, Avahi and libnotify. BlueZ for lock and unlock; `python3-cryptography` for unlock.
+- **Phone:** Android 10 or newer.
+- **Network:** both on the same Wi-Fi, or the laptop on the phone's hotspot. The phone finds the
+  laptop through mDNS, so different networks, guest Wi-Fi with client isolation and VPNs don't work.
+  Lock, unlock and the hotspot request use Bluetooth and work without a shared network. Details in
+  [Connectivity](docs/connectivity.md).
 
 ```bash
-# Debian / Ubuntu package names; adapt for your distro
-sudo apt install python3-gi python3-cryptography gir1.2-adw-1 gir1.2-gtk-4.0 \
+# Debian / Ubuntu
+sudo apt install python3-gi python3-cryptography gir1.2-gtk-4.0 gir1.2-adw-1 \
                  openssl avahi-daemon libnotify-bin xdg-utils
+# Fedora
+sudo dnf install python3-gobject python3-cryptography gtk4 libadwaita openssl avahi libnotify xdg-utils
+# Arch
+sudo pacman -S python-gobject python-cryptography gtk4 libadwaita openssl avahi libnotify xdg-utils
+```
 
-git clone https://github.com/dakshhpanchal/ecoz.git
-cd ecoz
+On **GNOME**, clipboard sync also needs the [GSConnect](https://extensions.gnome.org/extension/1319/gsconnect/)
+extension enabled (no pairing in GSConnect is needed; Penger only uses its clipboard bridge). On
+**KDE Plasma** it works out of the box through Klipper.
+
+### The laptop
+
+```bash
+git clone https://github.com/vedantsinggh/penger.git
+cd penger
 ./install.sh
 ```
 
-`install.sh` needs no root. It links the `ecoz` command, starts a systemd user service, and adds a settings launcher and the *Send to Phone* entry in Files. Keep the folder where it is.
+The installer needs no `sudo`. It links the `penger` command into `~/.local/bin`, installs a systemd
+user service that starts with your desktop session, adds **Penger** to your app menu, and adds
+**Send to Phone** to Dolphin and Files. It says what is missing, if anything.
 
-**For the shared clipboard**, install the [GSConnect](https://extensions.gnome.org/extension/1319/gsconnect/) GNOME extension and enable it. ecoz only uses its clipboard bridge, so nothing needs to be paired with KDE Connect. On GNOME 50 use **v74 or newer**; older versions hang on it. Without GSConnect, everything else still works.
+### The phone
 
-### 2. The phone
-
-Building needs JDK 17 or newer and the Android SDK (platform 37). Turn on USB debugging to install.
+Build the app with JDK 17 (a full JDK: a runtime-only Java has no compiler) and install it over USB
+with USB debugging switched on:
 
 ```bash
 cd android
-./gradlew assembleDebug
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### 3. Pair them
+### Pair them
 
-```bash
-ecoz pair
-```
+1. On the laptop, run `penger pair` (or open the app: **Settings → Pair a Phone…**).
+2. In the Penger app on the phone, tap **Scan QR code**.
+3. On the phone, turn on **Receive from laptop**, then whichever features you want: notification
+   mirroring, texts, calls, proximity, unlock.
+4. If the phone offers **Keep Penger connected**, tap **Choose laptop** and pick the laptop (it must
+   be paired with the phone over Bluetooth). Android then keeps Penger running without you changing
+   its battery settings. See [Keeping Penger running](docs/companion.md).
 
-A window shows a QR code. In the app tap **Scan QR code** and point the camera at it, then tap **Test connection**. The terminal also prints the code, which you can paste into the app instead if the camera isn't an option.
+The QR code is a password for your laptop: it closes by itself after five minutes, and nobody else
+should photograph it.
 
-The code contains a secret. Do not post it anywhere public.
+---
 
-### 4. Turn things on
+## Using it
 
-In the app, switch on **Receive from laptop**, and then whichever of **Mirror notifications**, **Tell the laptop when I'm close**, **Let my phone unlock the laptop**, **Texts on the laptop**, **Calls on the laptop** and **Hotspot for the laptop** you want. You can also add the **ecoz** tile to the phone's Quick Settings to turn it on and off. On the laptop, open **ecoz** from the app grid (or run `ecoz settings`).
+### The app
 
-Try it: share a link from Chrome to *Send to laptop*, copy some text on the laptop and paste it on the phone, or run `ecoz ring`.
+Open **Penger** from your app menu, or run `penger app`. The sidebar shows whether your phone is
+connected and has a **Ring** button. Pages: **Home**, **Texts**, **Notifications**, **Notes**,
+**Files**, **Clipboard**, **Calls**, **Photos** and **Settings**.
 
-## Commands
+- **Home** is the first page: Penger, batteries, quick actions, now playing, latest notifications,
+  `@desk` to-dos and today's numbers. Tick a to-do right there.
+- **Ctrl+K** opens the command palette: start typing "files" or "hotspot" and press Enter to go to
+  a page, run an action or flip a switch.
+- **Settings** is grouped into six sections with a search field at the top, and holds the
+  **Accent colour** choice: **Penger** (coral, the default), **System accent** or **Ice**,
+  in light or dark to match your desktop.
+- **Stats** on Home are small daily counts kept in `~/.config/penger/stats.json` on the laptop
+  only. The counters reset at midnight, the streak carries on, and nothing leaves your devices.
+
+Settings holds only the laptop's own switches. The phone's switches live in the phone app; where a
+laptop feature needs one of them, the app says which. Closing the window quits the app (it uses
+about 55-60 MB while open); everything in the background keeps working.
+
+### The tray icon
+
+Turn it on in **Settings → Show tray icon** (it then starts at every login) or run `penger tray`.
+
+- whether the phone is connected right now
+- **Send Clipboard to Phone**, **Get Phone's Clipboard**, **Ring My Phone** / **Stop Ringing**
+- shortcuts to **Texts**, **Notifications**, **Notes**, **Files** and **Calls**
+- quick switches: **Share What I Copy**, **Lock When Phone Walks Away**, **Ask Before Accepting Files**
+- **Pair a Phone…**, **Settings…**, **Hide Tray Icon**
+
+### The command line
+
+Everything is also a command, handy for keyboard shortcuts and scripts:
 
 | Command | What it does |
 |---|---|
-| `ecoz send <link or text>` | Push it to the phone. With no argument, sends your clipboard. |
-| `ecoz send-file a.jpg b.pdf` | Offer files to the phone. It asks first, unless you turned that off there. |
-| `ecoz ring` / `ecoz ring stop` | Find my phone. |
-| `ecoz settings` | The settings window. |
-| `ecoz call <number>` | Dial from the phone. |
-| `ecoz answer`, `ecoz decline`, `ecoz hangup` | Control the phone's current call. The same buttons appear on the incoming call notification. |
-| `ecoz audio [connect]` | Hear calls on the laptop: connects the phone's hands-free audio over Bluetooth, once the two are paired. |
-| `ecoz folder [path\|reset]` | Show or choose where files from the phone are saved (also in `ecoz settings`). |
-| `ecoz sms` | Read and answer your phone's texts in a window (switch it on in the app first). |
-| `ecoz hotspot [on\|off\|test]` | When the laptop has no internet and the phone is close, make the phone offer its hotspot switch. `test` pretends to be offline for a minute. |
-| `ecoz confirm [on\|off]` | Ask before accepting files from the phone (default on). |
-| `ecoz sync [on\|off]` | Share the clipboard with the phone. |
-| `ecoz proximity [on\|off]`, `ecoz presence` | Listen for the phone's beacon, and show *near*, *mid* or *away* with the signal strength. |
-| `ecoz autolock [on\|off]` | Lock when the phone walks away (default off). |
-| `ecoz unlock [on\|off\|forget\|status]` | Unlock from the phone (default off). |
-| `ecoz pair` | Show a QR code for the phone to scan (the code is also printed, to paste instead). |
+| `penger app [page]` | Open the app, optionally on `texts`, `notifications`, `notes`, `files`, `clipboard`, `calls`, `photos`, `settings` or `pair` |
+| `penger pair` | Show the pairing QR code (and print the code in a terminal) |
+| `penger forget` | Unpair: the phone is refused until it pairs again |
+| `penger send [text or link]` | Send text or a link to the phone; with nothing, sends your clipboard |
+| `penger pull` | Ask the phone for its clipboard |
+| `penger send-file <file>...` | Send files to the phone |
+| `penger ring [stop]` | Ring the phone, or stop it |
+| `penger call <number>` | Dial a number from the phone |
+| `penger calls` | The phone's recent calls, with names from its contacts |
+| `penger answer` / `decline` / `hangup` | Handle the phone's current call |
+| `penger audio [connect]` | Check or connect Bluetooth call audio |
+| `penger sms` | Open the app on Texts |
+| `penger settings` | Open the app on Settings |
+| `penger tray` | Show the tray icon |
+| `penger sync [on\|off]` | Automatic clipboard sharing |
+| `penger images [on\|off]` | Share copied images too |
+| `penger confirm [on\|off]` | Ask before accepting files from the phone |
+| `penger codes [on\|off]` | Copy login codes from the phone without asking |
+| `penger proximity [on\|off]` | Listen for the phone's Bluetooth beacon |
+| `penger presence` | How near the phone is, with signal strength |
+| `penger autolock [on\|off]` | Lock when the phone walks away |
+| `penger unlock [on\|off\|forget\|status]` | Unlock with the phone |
+| `penger hotspot [on\|off\|test]` | Ask the phone for a hotspot when offline |
+| `penger notify <text>` | Show a notification on the phone (text can also come from standard input) |
+| `penger done -- <command...>` | Run a command, then tell the phone whether it worked and how long it took; exits with the command's own code |
+| `penger timer <20m\|1h30m\|90s> [label]` | Set a timer on the phone: one tap on its notification starts it in the phone's Clock app |
+| `penger media [on\|off]` | Pause music and videos during phone calls (on by default) |
+| `penger live [on\|off\|allow\|deny\|clear]` | Live activities from the phone, and which apps may show them |
+| `penger remote [on\|off]` | The media remote, both ways (on by default) |
+| `penger battery [alerts\|unplug] [on\|off]` | Both batteries; low-battery alerts (on by default) and the 80% unplug reminder (off) |
+| `penger wifi [share [ssid]]` | List saved Wi-Fi networks, or send one to the phone |
+| `penger hotspot network [<name>\|auto]` | Which saved Wi-Fi is the phone's hotspot (learned by itself) |
+| `penger datasaver [on\|off]` | Save the phone's data while on its hotspot |
+| `penger share-internet [on\|off]` | Start a hotspot for the phone when it has no internet |
+| `penger desk [on\|off]` | Desk mode: phone quiet while you work beside it |
+| `penger meeting [on\|off]` | Phone quiet while the camera or microphone is in use |
+| `penger place [home\|trusted\|public\|forget]` | Mark the current Wi-Fi network |
+| `penger suspend [on\|off\|<minutes>]` | Suspend when the phone stays away after auto-lock |
+| `penger dnd-sync [on\|off]` | Keep Do Not Disturb in step on both devices |
+| `penger was-that-you [on\|off]` | Ask on the phone when the laptop is unlocked while you're away (on by default) |
+| `penger walk-talk [on\|off]` | Move a call back to the phone when you walk away from the laptop (on by default) |
+| `penger walk-talk-return [on\|off]` | Bring the call back to the laptop when you return (on by default) |
+| `penger welcome [on\|off]` | The "Welcome back" card after you were away (on by default) |
+| `penger welcome-ollama [on\|off]` | Add a one-line summary of missed texts from a local Ollama (off by default) |
+| `penger photos` | List the phone's newest photos |
+| `penger photo` / `penger scan` | Take a photo or scan a page with the phone; it lands on the clipboard and in `~/Pictures/Phone` |
+| `penger screenshots [on\|off]` | Offer **Copy screenshot** when the phone takes one (on by default) |
+| `penger secrets [<item> on\|off\|lock]` | Lock KeePassXC, SSH keys, GPG passphrases or the keyring when the phone walks away (each off by default). See [Lock your secrets](docs/lock-secrets.md) |
+| `penger commands [on\|off]` | The commands the phone can run on the laptop (on by default). See [Laptop commands](docs/phone-commands.md) |
+| `penger status [--json\|--follow\|--short]` | The phone's status; `--follow` prints a JSON line per change for Waybar or Polybar. See [Status bar](docs/status-bar.md) |
+| `penger hooks [content [on\|off]]` | List your hook scripts; let them see message text (off by default). See [Hooks](docs/hooks.md) |
+| `penger handoff [on\|off]` | Offer what you were reading or watching on the phone when you walk away (off by default). See [Browser extension](docs/browser.md#continue-on-phone-when-you-walk-away) |
+| `penger phone-files [on\|off\|write on\|off\|open\|close]` | Browse the phone's shared folder in the file manager (off by default; changes off too). See [Phone files](docs/phone-files.md) |
+| `penger left-behind [on\|off]` | Warn on the phone when you leave the laptop behind, away from Home (off by default). See [Around you](docs/around-you.md) |
+| `penger lastseen [on\|off]` | When and where the laptop last saw the phone (recording is on by default) |
+| `penger desk-todos [on\|off]` | Show `@desk` to-dos when you sit down at the laptop (on by default) |
+| `penger stats [--json]` | Today's numbers: desk minutes, files, texts, replies, to-dos done and your streak. Local only, reset at midnight |
+| `penger timezone [on\|off\|always]` | Follow the phone's time zone, asking first or always (off by default) |
+| `penger call-notes [on\|off]` | Open a caller's note in `People/` and log the call in it (off by default) |
+| `penger standup [on\|off\|<minutes>]` | Suggest a break after this long at the laptop (off by default) |
+| `penger reading [on\|off]` | Keep the screen on while the phone is beside you (off by default) |
 
-## Security and privacy
+---
 
-- **Encryption and identity.** Every connection is TLS. The phone pins the laptop's certificate fingerprint when you pair, and the laptop checks a secret token, so a stranger on your Wi-Fi cannot talk to either side.
-- **Nothing leaves your network.** No server, no account, no analytics. The phone app only talks to your laptop.
-- **Files.** Both directions ask first, before any data moves. Names are reduced to a plain file name, files are written under a temporary name and renamed when complete, and an upload must match what was approved.
-- **The beacon.** A tag only your laptop can recognise, changing every 30 seconds, carrying no name or location.
-- **Unlock.** It needs the phone near, the phone unlocked, a fresh signed challenge (single use, tied to your laptop, valid for 15 seconds) and someone touching the laptop. The key is created in the phone's secure hardware and cannot be copied out. Registering a phone needs an **Accept** on the unlocked laptop.
+## Privacy and security
 
-Unlock does lower your laptop's protection, so know the limits:
+- **Nothing leaves your network.** No accounts, no servers, no analytics. The phone talks to the
+  laptop directly over your Wi-Fi or its own hotspot.
+- **Encrypted and pinned.** Every connection uses TLS. The phone pins the laptop's certificate when
+  you pair, and every request carries a random secret token. `penger forget` makes a new one.
+- **Asks before acting.** Files are only saved after you accept them; only `http`/`https` links are
+  ever opened; calls can only be placed by programs on the laptop itself.
+- **A beacon nobody else can follow.** The Bluetooth proximity beacon changes every 30 seconds and
+  only your laptop can recognise it. It carries no name and no location.
+- **Unlocking needs all of it:** your phone right next to the laptop, the phone itself unlocked, a
+  signature from a key that never leaves the phone's secure hardware, and someone touching the laptop.
+- **Little kept on disk.** Texts and notifications stay on the phone; the laptop only shows them.
+  What Penger keeps lives in a few plain places:
 
-- Someone who can relay your phone's Bluetooth beacon *and* get your unlocked phone to answer could unlock it.
-- Anyone who touches the laptop while you stand next to it with an unlocked phone will find it unlocked. Apple's Auto Unlock with a watch works the same way.
-- A phone in your pocket is normally locked, so unlock only works while the phone is unlocked. Android's *Extend Unlock* keeps it unlocked while you carry it.
+| Where | What |
+|---|---|
+| `~/.config/penger` | The laptop's certificate, the pairing token, your settings and today's stats |
+| `~/Notes/Penger` | Your synced notes and to-do lists, as Markdown |
+| `~/Downloads/phone` | Files received from the phone |
+| `~/.cache/penger` | App icons and photos shown in notifications, and the last few full photos you opened from the phone |
 
-The exact rules are in [`daemon/ecoz_unlock.py`](daemon/ecoz_unlock.py).
+---
 
-## How it compares
-
-ecoz does not replace the mature tools. It aims at one thing: the feel of Apple's Continuity between **one** phone and **one** laptop.
-
-| | ecoz | [KDE Connect](https://kdeconnect.kde.org/) / GSConnect | [LocalSend](https://localsend.org/) |
-|---|---|---|---|
-| Aim | One phone and one laptop, seamless | Many devices, many plugins | Send files to anyone nearby |
-| Lock and unlock with the phone | yes | not that I know of | no |
-| Ask before accepting files, per device | yes | not that I know of | no |
-| Notification replies | yes | yes | no |
-| SMS | plain SMS only, no RCS | yes | no |
-| Calls | controls, audio over Bluetooth | yes | no |
-| Media control, remote input | not yet | yes | no |
-| Other desktops (KDE, Windows, macOS) | GNOME only for now | yes | yes |
-| Maturity | early | many years | many years |
-
-If you want a proven toolbox, use KDE Connect. If you want the unlock and the one-machine feel, try ecoz.
-
-## Limitations
-
-- **GNOME only for now.** The clipboard bridge, locking and idle detection use GNOME. Links, files, notifications and find-my-phone should not depend on it, but I have only tested on GNOME.
-- **You build the phone app yourself.** There is no Play Store or F-Droid release yet.
-- **Phone to laptop clipboard needs one tap.** Android stops background apps from reading the clipboard. I tried the known workarounds on an Android 16 phone and they do not work there.
-- **Texts are plain SMS only.** RCS chats ("Chat features") cannot be read by any app, though you can reply to their notifications. Texts you send from the laptop do not show up in the Messages app, because only the default messaging app may write there. Bank and login codes will be visible on the laptop, so leave this off on a shared computer.
-- **Calls: controls, not audio.** The laptop shows who is calling and can answer, decline, hang up and dial. Android does not let apps carry call audio, so hearing the call on the laptop needs the phone paired with it over Bluetooth as a headset (`ecoz audio`). That depends on your laptop's Bluetooth and audio setup, and call quality is phone-call grade.
-- **The hotspot is one tap, not zero.** Android does not let apps switch it on, so the phone shows a notification that opens the switch.
-- **Unlock only works on a locked screen.** At the login screen (after a shutdown or a logout) you still type your password, because no ecoz service is running before you log in.
-- **Folders cannot be sent yet,** only files.
-- Tested on **one** setup.
-
-## Roadmap
-
-- [x] Links, clipboard, notifications with replies, find my phone
-- [x] File transfer both ways, asking first on each device
-- [x] Auto-lock and unlock with a hardware-backed key
-- [x] One-tap hotspot when the laptop is near and offline
-- [x] QR-code pairing
-- [x] SMS in a laptop window, and a Quick Settings tile to switch ecoz on and off
-- [x] Phone calls on the laptop (notification, answer, decline, dial; audio over Bluetooth)
-- [ ] Send folders
-- [ ] Release builds: signed APK, F-Droid, `.deb`
-- [ ] KDE Plasma and other desktops, X11
-- [ ] Browser-tab hand-off, several phones, media controls
-
-Have an idea? [Open an issue](https://github.com/dakshhpanchal/ecoz/issues).
-
-## FAQ
-
-<details><summary><b>Does it need root?</b></summary>
-
-No, neither on the laptop nor on the phone.
-</details>
-
-<details><summary><b>Does it work over the internet?</b></summary>
-
-No, by design. Both devices must be on the same Wi-Fi, or the laptop on the phone's hotspot. That also keeps it fast.
-</details>
-
-<details><summary><b>Transfers are slow.</b></summary>
-
-Check the Wi-Fi band. On a 2.4 GHz hotspot I measured about 7 MB/s and on 5 GHz about 50 MB/s. Set the phone's hotspot to 5 GHz.
-</details>
-
-<details><summary><b>The phone notification says "Connecting" and never connects.</b></summary>
-
-Check the laptop service with `systemctl --user status ecoz`, make sure both are on the same network, and set the app's battery setting to *Unrestricted* so Android does not kill the connection.
-</details>
-
-<details><summary><b>How do I uninstall it?</b></summary>
-
-```bash
-systemctl --user disable --now ecoz
-rm ~/.local/bin/ecoz ~/.config/systemd/user/ecoz.service \
-   ~/.local/share/applications/ecoz.desktop "$HOME/.local/share/nautilus/scripts/Send to Phone"
-rm -r ~/.config/ecoz        # your certificate, token and settings
-```
-
-Then uninstall the app from the phone.
-</details>
-
-## Contributing
-
-Bug reports, ideas and pull requests are welcome. Good first things to pick up: folder sending, KDE Plasma support, packaging, and tests.
+## Development
 
 ```text
-daemon/        the laptop side (Python). ecoz_daemon.py is the service and the CLI;
-               ecoz_presence, ecoz_lock and ecoz_unlock handle proximity;
-               ecoz_reply and ecoz_settings are the GTK 4 and libadwaita windows
-android/       the phone app (Kotlin, Jetpack Compose, Material 3)
-integrations/  the Files right-click script and the app-grid launcher
+daemon/
+  penger_daemon.py    the background service and the `penger` command
+  penger_app.py       the desktop app (pages in penger_ui/)
+  penger_tray.py      the tray icon
+  penger_notes.py     notes storage and sync
+  desktop/            KDE Plasma, GNOME and generic desktop backends
+android/              the phone app (Kotlin, Jetpack Compose)
+integrations/         app launcher, Dolphin and Files menu entries
+tests/                unit tests
 ```
 
-Run the service from source with `python3 -I daemon/ecoz_daemon.py serve`. If you open a pull request, please try the part you changed on a real device, since most bugs here only show up on real hardware.
+```bash
+python3 -m unittest discover -s tests        # run the tests
+python3 -I daemon/penger_daemon.py serve     # run the service from the source tree
+python3 -I daemon/penger_app.py              # run the app from the source tree
+```
+
+New features keep Penger nearly free while idle: see [Performance](docs/performance.md) for the
+measured costs and the rules (no polling, no new threads, nothing done for a phone that isn't there).
+
+### Planned
+
+- A small animated penguin on the desktop that reacts to your phone
+- Notification summaries, powered by a local model ([Ollama](https://ollama.com/))
+- Push-to-talk voice commands with local speech recognition
+- Sending whole folders, more than one phone, and media controls
+
+---
 
 ## License
 
-[MIT](LICENSE) © 2026 Daksh Panchal
+MIT. See [LICENSE](LICENSE).
 
-## Thanks
-
-[GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) and KDE Connect, whose clipboard bridge ecoz uses on GNOME and which showed what a phone and laptop link can be. [LocalSend](https://localsend.org/), for the standard of how simple local file sharing should feel.
+Forked from [ecoz](https://github.com/dakshhpanchal/ecoz) by **Daksh Panchal** (MIT).

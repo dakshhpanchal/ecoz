@@ -1,0 +1,19 @@
+[Unit]
+Description=Penger laptop service
+# Started with the desktop session, not before it: the service needs the session's environment
+# (WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP) to find KDE or GNOME, the clipboard and idle time.
+After=network-online.target graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I %h/probes/penger/daemon/penger_daemon.py serve
+Restart=on-failure
+# Browsers opened for Penger must survive a service restart.
+KillMode=process
+RestartSec=3
+# The service only needs the network, notifications and the desktop bridge.
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=graphical-session.target
