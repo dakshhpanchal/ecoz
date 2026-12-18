@@ -87,7 +87,7 @@ import subprocess
 import sys
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
 
@@ -2170,8 +2170,8 @@ def serve():
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_cert_chain(CERT, KEY)
-    httpd = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
-    httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+    import ecoz_tls_server  # each handshake on its own thread: one silent connection can't block the rest
+    httpd = ecoz_tls_server.TLSServer(("0.0.0.0", PORT), Handler, ctx)
     print(f"ecoz listening on :{PORT}"
           f"{' (announced via mDNS)' if mdns else ''}", flush=True)
     # poll_interval only bounds how fast shutdown() is noticed (never called): connections wake select() at
