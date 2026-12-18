@@ -111,7 +111,7 @@ fi
 
 if [ "$START" -eq 1 ]; then
   systemctl --user daemon-reload
-  systemctl --user enable ecoz
+  systemctl --user reenable ecoz  # reenable: drops links an older install made (default.target started it before the desktop)
   systemctl --user restart ecoz
   say "service:   ecoz.service started (and starts with every desktop login)"
 fi
