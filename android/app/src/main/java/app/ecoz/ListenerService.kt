@@ -51,6 +51,7 @@ class ListenerService : Service() {
     private lateinit var batteryWatcher: BatteryBridge.Watcher
     private lateinit var smsCodes: LoginCodes.SmsWatcher
     private lateinit var waker: SettingsWaker
+    private lateinit var networkWake: NetworkWake
     private lateinit var notifications: NotificationManager
     /** While the laptop is out of reach: one steady line for the notification, not each retry. */
     @Volatile private var awayText: String? = null
@@ -89,6 +90,7 @@ class ListenerService : Service() {
             batteryWatcher = BatteryBridge.Watcher(applicationContext, scope)
             smsCodes = LoginCodes.SmsWatcher(applicationContext)
             waker = SettingsWaker(applicationContext, scope).also { it.start() }
+            networkWake = NetworkWake(applicationContext).also { it.start() } // Wi-Fi or hotspot: retry now
             SettingsSync.start(applicationContext, scope) // the app's switches, kept in step with the laptop
             beaconJob = scope.launch {
                 // Follows the switches in the app, rotates the beacon's tag every 30 seconds, and
@@ -128,6 +130,7 @@ class ListenerService : Service() {
         if (::batteryWatcher.isInitialized) batteryWatcher.stop()
         if (::smsCodes.isInitialized) smsCodes.stop()
         if (::waker.isInitialized) waker.stop()
+        if (::networkWake.isInitialized) networkWake.stop()
         SettingsSync.stop()
         RecentPhotos.sync(applicationContext, scope, false)
         Around.tick(applicationContext, false)

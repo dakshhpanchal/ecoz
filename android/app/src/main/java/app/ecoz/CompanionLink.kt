@@ -40,7 +40,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -143,8 +145,24 @@ object CompanionLink {
      */
     suspend fun waitBeforeRetry(backoffMs: Long) {
         val nearby = laptopNearby.value
-        if (nearby == true) return delay(backoffMs)
-        withTimeoutOrNull(if (nearby == false) AWAY_RETRY_MS else backoffMs) { laptopNearby.first { it == true } }
+        val since = networkChangedAt.value
+        if (nearby == true || System.currentTimeMillis() - since < NETWORK_WINDOW_MS) return delay(backoffMs)
+        withTimeoutOrNull(if (nearby == false) AWAY_RETRY_MS else backoffMs) {
+            merge(laptopNearby.filter { it == true }, networkChangedAt.filter { it != since }).first()
+        }
+    }
+
+    /**
+     * "Gone" follows the Bluetooth link, which also drops while the laptop sits right here. What brings
+     * the laptop back is usually a network change: this phone joining Wi-Fi, or switching its hotspot
+     * on for the laptop. Each one ends the long wait, and for [NETWORK_WINDOW_MS] after it the loop
+     * keeps its short backoff, so the laptop has time to join.
+     */
+    private val networkChangedAt = MutableStateFlow(0L)
+    private const val NETWORK_WINDOW_MS = 2 * 60_000L
+
+    fun networkChanged() {
+        networkChangedAt.value = System.currentTimeMillis()
     }
 }
 
