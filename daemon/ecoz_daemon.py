@@ -2013,10 +2013,35 @@ def publish_mdns():
             "(iiussssqaay)",
             (-1, -1, 0, socket.gethostname(), "_ecoz._tcp", "", "", PORT, txt)))
         call(group, "Commit")
-        return group  # must stay referenced: Avahi drops the record when we disconnect
+        _MDNS[0] = group  # must stay referenced: Avahi drops the record when we disconnect
+        return group
     except Exception as e:  # discovery is a convenience; pairing by IP still works
         print(f"mDNS announce unavailable: {e}", file=sys.stderr, flush=True)
         return None
+
+
+_MDNS = [None]
+
+
+def watch_avahi(context=None):
+    """A LOOP_HOOKS entry: announce again whenever Avahi restarts (an update does that), since a
+    restart forgets every record. Without this the phone can't find the laptop after its address
+    changes, such as on joining the phone's hotspot."""
+    from gi.repository import Gio
+    gone = [False]
+
+    def vanished(*_):
+        gone[0] = True
+        _MDNS[0] = None
+
+    def appeared(*_):
+        if gone[0]:  # the first call only reports that Avahi is already running
+            gone[0] = False
+            print("mDNS: Avahi restarted, announcing again", flush=True)
+            publish_mdns()
+
+    Gio.bus_watch_name(Gio.BusType.SYSTEM, "org.freedesktop.Avahi", Gio.BusNameWatcherFlags.NONE,
+                       appeared, vanished)
 
 
 def autolock_ticker():
@@ -2154,7 +2179,8 @@ def serve():
     LOOP_HOOKS.append(start_focus)
     LOOP_HOOKS.append(start_moments)
     Handler.token = token
-    mdns = publish_mdns()  # noqa: F841  (keep the reference alive)
+    mdns = publish_mdns()
+    LOOP_HOOKS.append(watch_avahi)
 
     def reaper():  # once a second, but only while an event waits for its ack: no wakeups when all is quiet
         while True:
