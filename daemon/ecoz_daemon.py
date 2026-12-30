@@ -2126,6 +2126,8 @@ def presence_supervisor(token):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import ecoz_presence
     autolock_tick, unlock_tick = autolock_ticker(), unlock_ticker()
+    import ecoz_btcheck
+    bluetooth = ecoz_btcheck.BluetoothCheck(notify)  # off silently stops unlock and lock: say so
     second = 0
     while True:
         try:
@@ -2138,6 +2140,7 @@ def presence_supervisor(token):
                 elif not wanted and PRESENCE is not None:
                     PRESENCE.stop()
                     PRESENCE = None
+                bluetooth.tick(wanted)
             autolock_tick()
             unlock_tick()
             if second % NOTES_POLL_SECONDS == 0 and second:
